@@ -39,8 +39,8 @@ Search issues, open and closed, for the symptom and for the error text, using **
 
 - **An open match** is the same bug. Comment on it with the new evidence, and file nothing.
 - **A closed match**: check these in order, and take the first that fits.
-  1. **Labelled Won't fix**, or on a local tracker at `**Status:** wontfix`: the match records a decision. File nothing, and name the match in your report or your message to the user, so they can reopen it if the decision should change.
-  2. **Marked as a duplicate** of another issue: sort the issue it points at instead, by these same rules.
+  1. **Labelled Won't fix**, or on a local tracker at `**Status:** wontfix`. The match records a decision, so file nothing. Name the match in your report or your message to the user, so they can reopen it if the decision should change.
+  2. **Marked as a duplicate**, by the `duplicate` label or by a comment that names the issue it duplicates, such as "Duplicate of #N". Sort the issue it points at instead, by these same rules.
   3. **Any other closed match** means the bug came back. File a new bug report, and link the closed issue under `## Evidence`.
 - **No match**: file a new bug report.
 
