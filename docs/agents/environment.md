@@ -26,11 +26,11 @@ Sessions run in worktrees under a directory the tool chooses. A file outside the
 ## Checks
 
 - Typecheck: none.
-- Unit tests: none.
-- Full suite: none.
+- Unit tests: `sh tests/pre-push.test.sh`, the test of the pre-push hook. Its last line counts the checks that passed and failed, and it exits non-zero when any failed.
+- Full suite: the same script.
 - Lint: none.
 
-The repo has no code to check. After a change to `skills/setup-workflow/hooks/pre-push`, check it by hand: a dry-run push of a badly named branch is rejected, and a well-named one passes.
+The script is the repo's only code check. After a change to `skills/setup-workflow/hooks/pre-push` or to the line forms in `skills/setup-workflow/hooks/testing-seams-format.md`, run it. Then check by hand what it can't see, that git finds the hook on a real push: a dry-run push of a badly named branch is rejected, and a well-named one passes.
 
 ```sh
 git push --dry-run origin HEAD:refs/heads/bad-name        # rejected
