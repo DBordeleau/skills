@@ -33,7 +33,7 @@ Read the repo's actual starting state. Don't assume:
 - `git remote -v`: is this a GitHub repo? Which one? Is there a remote at all?
 - `AGENTS.md`, `CLAUDE.md`: does either exist? Is there already an `## Agent skills` section? **Are they tracked?** (`git ls-files --error-unmatch <file>`). An untracked `CLAUDE.md` is a finding, not a detail.
 - `docs/agents/`: does this skill's prior output already exist?
-- `GLOSSARY.md`, `GLOSSARY-MAP.md`, `docs/adr/`, and any `src/*/docs/adr/`.
+- `GLOSSARY.md`, `GLOSSARY-MAP.md`, `TESTING-SEAMS.md`, `docs/adr/`, and any `src/*/docs/adr/`.
 - `.agents/skills/` and `.claude/skills/`: repo-local skills. Two copies of the same skill is drift waiting to happen — note it.
 - `.githooks/`, `core.hooksPath`, and any existing hook you'd be extending rather than replacing.
 - The package manifest: the typecheck, test and lint commands, and the dev server command and port.
@@ -116,6 +116,7 @@ Then check your own work and report each of these in one line:
 - The hook is committed executable with LF endings: `git ls-files -s .githooks/pre-push` starts with `100755`, and `git ls-files --eol .githooks/pre-push` shows `i/lf`.
 - The hook fires: on a throwaway branch with a bad name, a dry-run push is rejected (`git push --dry-run origin HEAD:refs/heads/bad-name`), and a well-named one isn't.
 - Each `docs/agents/*.md` file has its placeholders filled, with no `<!-- fill in -->` and no `@COMMIT` left.
+- Whether the repo has a testing seams file, `TESTING-SEAMS.md` at its root. setup-workflow does not write one. When it is missing, name the seam survey in `/improve-codebase-architecture`, which writes a first file from the tests a repo has. In a repo with no tests, the first spec that adds a testing seam writes it instead.
 
 ## Re-running on a repo that is already set up
 
@@ -157,7 +158,7 @@ Report the hook as unchanged, left as a wrapper, replaced, or merged with the co
 
 Re-run the label step too, since it is idempotent: a renamed label role will not have reached the repo either. Ask before renaming a label a second time.
 
-Finish by naming the daily loop the repo is now set up for, as `WORKFLOW.md` in the skills repo draws it. The feature path is `/plan-with-me` → `/to-spec` → `/to-tickets` if advised → `/implement` or `/implement-spec` → `code-review` → `pr`. The bug path is `report-bug` → `/diagnose`, which stops twice for the user and then either fixes the bug now through `code-review` and `pr`, or leaves a fix spec for `/implement` or `/to-tickets`. Mention that `docs/agents/*.md` can be edited directly later, and that re-running this skill brings in later fragment and hook changes without losing those edits.
+Finish by naming the daily loop the repo is now set up for, as `WORKFLOW.md` in the skills repo draws it. The feature path is `/plan-with-me` → `/to-spec` → `/to-tickets` if advised → `/implement` or `/implement-spec` → `code-review` → `pr`. The bug path is `report-bug` → `/diagnose`, which stops twice for the user and then either fixes the bug now through `code-review` and `pr`, or leaves a fix spec for `/implement` or `/to-tickets`. Say whether the repo has a testing seams file, as step 5 of a first setup reports it. Mention that `docs/agents/*.md` can be edited directly later, and that re-running this skill brings in later fragment and hook changes without losing those edits.
 
 ---
 

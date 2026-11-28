@@ -20,7 +20,7 @@ The rule keeps the number of testing seams across the codebase low, and the idea
 
 - **A testing seams file**, `TESTING-SEAMS.md` at the repo's root. Read it in place of searching the tests. For each behaviour the spec touches, pick the listed testing seam that can observe it. Where no listed testing seam can, propose a new one, mark it as new to the repo, and write its new entry.
 - **No testing seams file and no tests.** Every testing seam you propose is new to the repo, and each gets a new entry.
-- **Tests and no testing seams file.** For each behaviour the spec touches, search the repo's existing tests for where that behaviour is tested today, and prefer the testing seam those tests go through. Propose a new testing seam only where no existing seam can observe the behaviour, and mark it as new to the repo.
+- **Tests and no testing seams file.** First offer the user the seam survey, which writes the repo's first testing seams file from the tests it has. If the user takes it, stop and tell them to run `/improve-codebase-architecture` and ask for a seam survey, then to rerun `/to-spec` once that file is merged. Otherwise, for each behaviour the spec touches, search the repo's existing tests for where that behaviour is tested today, and prefer the testing seam those tests go through. Propose a new testing seam only where no existing seam can observe the behaviour, and mark it as new to the repo.
 
 For each testing seam, find its seam builder: the one its entry names, or else the shared setup the tests at that seam already use. When the seam has none, the work creates one.
 
@@ -90,7 +90,7 @@ The seams list opens with `**Seams.**` and holds one item per behaviour or group
   - New entry for TESTING-SEAMS.md: <the new entry, in a fenced block on the lines below>
 ```
 
-For a listed testing seam, `Testing seam` copies the module and the interface from its entry, and `Seam builder` copies the entry's seam builder. `Seam builder` reads `created by this work` when the seam has no shared setup yet. Only a seam exception has the `Seam exception` line. It is an item like any other, at the lower seam, holding the cases its reason covers. Only an item whose testing seam is new to the repo has the `New entry for TESTING-SEAMS.md:` line, and it has it whenever the repo has a testing seams file or has no tests. The fenced block holds the new entry the user confirmed, unchanged, with the test file patterns line above it when step 2 calls for one. The entry's path is the one file path a spec gives.
+For a listed testing seam, `Testing seam` copies the module and the interface from its entry, and `Seam builder` copies the entry's seam builder. `Seam builder` reads `created by this work` when the seam has no shared setup yet. Only a seam exception has the `Seam exception` line. It is an item like any other, at the lower seam, holding the cases its reason covers. Only an item whose testing seam is new to the repo has the `New entry for TESTING-SEAMS.md:` line, and it has it whenever the repo has a testing seams file or has no tests. The exception is a spec from a seam survey, where every item has the line, since the survey writes the repo's first testing seams file. The fenced block holds the new entry the user confirmed, unchanged, with the test file patterns line above it when step 2 calls for one. The entry's path is the one file path a spec gives.
 
 <seams-list-example>
 **Seams.**
