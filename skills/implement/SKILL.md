@@ -78,6 +78,8 @@ One slice, one sub-agent, serially (they share the working tree, so they cannot 
 
 On a fix spec, the brief also tells the implementer to follow `## Fixing a bug` in `tdd`, and to put the output those rules say to keep in its report.
 
+On a seam retirement ticket, one whose testing line names a testing seam after `Retires:`, the brief tells the implementer to follow the ticket's `## Seam retirement` section and to put its list of deleted tests in its report.
+
 If an implementer reports something that changes the plan, re-plan the remaining slices before dispatching the next one. When a testing seam an implementer was given can't observe the behaviour, the implementer stops and reports it. Take its report to the user, who decides the testing seam, before dispatching that slice again.
 
 ### 7. Open the PR
@@ -92,7 +94,7 @@ When every slice is green, dispatch one sub-agent to run the **full** suite, the
 
 ### 9. Review and fix
 
-Call the Skill tool with `code-review` against the point you branched from. On a fix spec, pass it the implementer's report that holds the regression test's output. Fix everything it raises in a **single fresh implementer sub-agent**, given the review findings and the notes path. Defects it lists as older than the diff are bug reports to file in step 10, not findings to fix.
+Call the Skill tool with `code-review` against the point you branched from. On a fix spec, pass it the implementer's report that holds the regression test's output. On a seam retirement ticket, pass it the report that lists the deleted tests. Fix everything it raises in a **single fresh implementer sub-agent**, given the review findings and the notes path. Defects it lists as older than the diff are bug reports to file in step 10, not findings to fix.
 
 ### 10. Finish
 

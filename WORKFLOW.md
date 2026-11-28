@@ -64,6 +64,8 @@ A testing seam is the seam a test goes through, and each behaviour gets its test
 
 **`/improve-codebase-architecture`** scans a repo for deepening opportunities, the refactors that turn a shallow module into a deep one, and writes them up as an HTML report you can read. Pick a candidate and it runs the `/plan-with-me` interview over that one, which puts you back on the loop above at `/to-spec`. Use it when you want the next piece of work to come out of the code rather than out of an idea.
 
+It also holds the seam retirement procedure, for tests left at a testing seam you no longer want. You pick each seam retirement, a spec names it, and `/to-tickets` makes it one ticket at effort `high` that names the retired testing seam and the surviving one. For each test at the retired testing seam, the implementer runs a break check: it breaks the behaviour the test guards and runs the tests at the surviving testing seam. When one fails, it deletes the lower test. When none fails, it first writes the case at the surviving testing seam and watches it fail on the same break. Its report lists each deleted test beside the surviving test that failed for it, and `code-review` rejects a deleted test the list doesn't account for. A testing seam listed in the testing seams file leaves it only when a spec names the removal and a seam retirement ticket carries it out.
+
 ## Supporting skills
 
 Other skills consult these. You do not run them as sessions.

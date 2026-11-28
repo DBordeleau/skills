@@ -69,6 +69,12 @@ Once the user picks a candidate, call the Skill tool with "plan-with-me" and run
 
 To explore alternative interfaces for the deepened module during the interview, call the Skill tool with "codebase-design" and use its design-it-twice parallel sub-agent pattern.
 
+When the interview settles which tests survive, the tests at the lower testing seam leave only by a seam retirement the user picks. Name it in the interview's outcome, so the spec carries it.
+
+## Seam retirement
+
+[SEAM-RETIREMENT.md](SEAM-RETIREMENT.md) holds the seam retirement procedure: the ticket that carries one, and the break check that every deleted test needs. `to-tickets` copies its `## Procedure` into each seam retirement ticket, and `code-review` checks the implementer's list of deleted tests against the diff.
+
 ---
 
 Adapted from `improve-codebase-architecture` in [mattpocock/skills](https://github.com/mattpocock/skills), by Matt Pocock, MIT. See [LICENSE](./LICENSE).
