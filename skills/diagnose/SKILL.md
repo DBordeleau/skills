@@ -51,15 +51,15 @@ Dispatch one **investigator sub-agent** at `high` effort, as `docs/agents/conven
 - the chain from the root cause to the symptom, naming the files;
 - the hypotheses ruled out, each with the evidence against it, when any were formed;
 - other places with the same mistake;
-- where the regression test will go: the testing seam of the behaviour the bug broke, the existing tests it joins and their seam builder, with the reason for any seam exception, or why no test can fail on the bug.
+- where the regression test will go: the testing seam of the behaviour the bug broke, the existing tests it joins and their seam builder, with the reason for any seam exception and the new entry in full for any testing seam that needs one, or why no test can fail on the bug.
 
 The findings say what is wrong and where. Ask the user to:
 
 1. confirm the root cause, or correct it;
 2. choose which of the other places are in scope;
-3. confirm the regression test's testing seam and any seam exception, or approve the exception when no test can fail on the bug.
+3. confirm the regression test's testing seam, any seam exception and any new entry, or approve the exception when no test can fail on the bug.
 
-Done when the user has answered all three in their own message. When they take a place into scope that the confirmed testing seam cannot reach, place a regression test for that place as step 5 of [INVESTIGATE.md](INVESTIGATE.md) does, beside the existing tests of the behaviour that place breaks and at that behaviour's testing seam. Name their seam builder and the reason for any seam exception, and wait for the user to confirm it too. The fix spec's `## Regression test` names both. When they correct the root cause or add a fact, dispatch a fresh investigator with the evidence rule, their words and the notes path, and come back to this step with its findings. Each place left out of scope becomes its own bug report in step 6.
+Done when the user has answered all three in their own message. When they take a place into scope that the confirmed testing seam cannot reach, place a regression test for that place as step 5 of [INVESTIGATE.md](INVESTIGATE.md) does, beside the existing tests of the behaviour that place breaks and at that behaviour's testing seam. Name their seam builder, the reason for any seam exception and any new entry, and wait for the user to confirm it too. The fix spec's `## Regression test` names both. When they correct the root cause or add a fact, dispatch a fresh investigator with the evidence rule, their words and the notes path, and come back to this step with its findings. Each place left out of scope becomes its own bug report in step 6.
 
 ### 5. Agree the fix and the exit
 

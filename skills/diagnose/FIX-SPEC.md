@@ -26,7 +26,7 @@ The behaviour change, as a user would see it. Every place in scope, each as a fi
 
 ## Regression test
 
-The testing seam of the behaviour the bug broke, named by module and interface. The existing tests the new case joins, by file and test name, and the seam builder they use, or that the fix creates one. The minimised reproduction the test is built from, and the symptom it asserts on. A test below that testing seam is a seam exception, and this section states its reason.
+The testing seam of the behaviour the bug broke, named by module and interface. The existing tests the new case joins, by file and test name, and the seam builder they use, or that the fix creates one. The minimised reproduction the test is built from, and the symptom it asserts on. A test below that testing seam is a seam exception, and this section states its reason. When the testing seam needs a new entry, the section ends with the line `New entry for TESTING-SEAMS.md:` and a fenced block below it holding the entry the user confirmed, unchanged.
 
 ## Done when
 
