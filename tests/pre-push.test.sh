@@ -297,7 +297,7 @@ push feat/1-add-tests
 expect_reject
 expect_says "Push rejected: the TESTING-SEAMS.md in 'feat/1-add-tests' has a test file patterns line the hook can't read:"
 expect_says '  Test file patterns: *.test.sh'
-expect_says 'Write it as: Test file patterns: `*.test.ts` `*_test.py`'
+expect_says 'Write it as: Test file patterns: `*.test.ts` `test_*.py`'
 
 CASE='no test file patterns line'
 make_repo "$(seams_file '*.test.sh' tests/ | sed '/^Test file patterns:/d')" 'add tests/a.test.sh'

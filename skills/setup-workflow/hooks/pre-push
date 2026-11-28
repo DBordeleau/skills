@@ -22,7 +22,7 @@ set -f
 # The two line forms the hook reads, and a loose match that catches a typo in either.
 PATTERNS_LINE='^Test file patterns:( `[^` ]+`)+$'
 PATTERNS_LIKE='^[[:space:]]*test file pattern'
-PATTERNS_EXAMPLE='Test file patterns: `*.test.ts` `*_test.py`'
+PATTERNS_EXAMPLE='Test file patterns: `*.test.ts` `test_*.py`'
 PATH_LINE='^- Path: `[^`/ ][^`]*/`$'
 PATH_LIKE='^[[:space:]]*[-*+][[:space:]]*path[[:space:]]*:'
 PATH_EXAMPLE='- Path: `tests/`'
