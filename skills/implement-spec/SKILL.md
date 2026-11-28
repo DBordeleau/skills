@@ -10,7 +10,7 @@ Read `docs/agents/conventions.md` and `docs/agents/issue-tracker.md` before the 
 
 Call the Skill tool with `unslop` before the first thing you write that a human will read, and tell every sub-agent to do the same for its commit subjects and its report.
 
-A subagent that makes a merge commit in this run passes it a subject with `-m` that follows the repo's commit conventions. That covers the catch-up merge in step 4 and the merger's merge in step 5.
+Tell every sub-agent that makes a merge commit to pass it a subject with `-m` that follows the repo's commit conventions. That covers the implementer's catch-up merge in step 4 and the merger's merge in step 5.
 
 The **scope** is the tickets the user names alongside the spec, such as `147 (148, 149, 160)`; with none named, it is every ticket of the spec. Tickets outside the scope stay open and untouched. If a ticket in scope is blocked by an open ticket outside it, stop and ask the user before starting.
 
