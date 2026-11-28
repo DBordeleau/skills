@@ -43,6 +43,7 @@ Give each ticket its **testing line**: the testing seam and the seam builder for
 
 - Find each seams-list item whose behaviour the ticket's slice builds, and write one testing line per item, in the form the templates below give. Copy the item's testing seam and seam builder as the spec words them, and its seam exception reason when it has one.
 - A fix spec has no seams list. Its tickets copy the testing seam and the seam builder from its `## Regression test`.
+- A seam retirement the spec names is one ticket, at effort `high`. Its testing line takes the seam retirement form below, and its body carries the `## Seam retirement` section that `## The ticket` in the `improve-codebase-architecture` skill's `SEAM-RETIREMENT.md` describes. Write one only for a seam retirement the spec names.
 - A ticket with no behaviour to test, such as a copy change, says so on its testing line.
 - When the spec has no seams list, or the slice builds a behaviour that no item covers, there is nothing to copy. Before you present the breakdown, agree the missing testing seams with the user once, by step 2 of `## Process` in the `to-spec` skill. The testing lines copy the testing seams and seam builders the user confirms.
 
@@ -126,6 +127,12 @@ The testing line sits below the effort line in both templates, one line per seam
 
 ```
 Testing seam: <module>, through <its interface>. Seam builder: <seam builder>. Seam exception: <reason>.
+```
+
+A seam retirement ticket's testing line names the surviving testing seam and ends with the retired one:
+
+```
+Testing seam: <surviving module>, through <its interface>. Seam builder: <seam builder>. Retires: <retired module>, through <its interface>.
 ```
 
 A ticket with no behaviour to test has one testing line:

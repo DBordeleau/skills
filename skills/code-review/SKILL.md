@@ -82,6 +82,8 @@ A **fix spec** is a spec labelled Bug, or marked `**Type:** bug` on a local trac
 
 When the spec is a fix spec, the Spec sub-agent also gets the PR number when a PR exists, and the implementers' reports when your caller passed them. Add to its brief: "(e) the fix against the fix spec: the change sits at the code `## Root cause` names and in the places `## Fix` lists, and a change at the symptom instead is a finding; the regression test `## Regression test` describes is in the diff, asserting on the symptom `## Problem` describes; and its failing output from before the fix is in the PR body's `## Evidence` or in an implementer's report. A missing regression test or missing failing output is a finding. When the fix spec records that no test can fail on the bug, look for the original reproduction's failing output instead."
 
+A **seam retirement ticket** is a ticket whose testing line names a testing seam after `Retires:`, with a `## Seam retirement` section in its body. When the diff holds one, the Spec sub-agent also gets the implementers' reports that list deleted tests, when your caller passed them. Add to its brief: "(f) every test file or test case the diff deletes against the implementers' lists of deleted tests. Each deleted test must appear on a list beside a test at the surviving testing seam that failed for it in its break check, and that surviving test must exist at the diff's head. A deleted test that no list accounts for is a finding, and so is a missing list."
+
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
 ### 5. Aggregate
