@@ -78,6 +78,8 @@ The skills, `AGENTS.md` and `policy/global.md` are written for agents. Before yo
 - A rule that holds everywhere belongs in `policy/global.md`.
 - A procedure belongs in a skill.
 
+Commit an edit to a fragment under `skills/setup-workflow/fragments/` without touching this repo's copy of it in `docs/agents/`, then re-run `/setup-workflow` here in a later commit, as Job 3 in [AGENTS.md](AGENTS.md) explains.
+
 ### Getting a change onto the other machines and repos
 
 `git pull` in the clone is the whole job when you edited a skill's own text, because an installed skill is a link back to this repo. These kinds of change need one more step:

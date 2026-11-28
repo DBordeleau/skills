@@ -1,4 +1,4 @@
-<!-- /setup-workflow wrote this from DBordeleau/skills@4687808, fragments/issue-tracker-github.md. Edit it freely: an update merges only what changed upstream. -->
+<!-- /setup-workflow wrote this from DBordeleau/skills@81fd161, fragments/issue-tracker-github.md. Edit it freely: an update merges only what changed upstream. -->
 
 # Issue tracker: GitHub
 

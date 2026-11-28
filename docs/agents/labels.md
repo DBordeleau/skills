@@ -1,4 +1,4 @@
-<!-- /setup-workflow wrote this from DBordeleau/skills@4687808, fragments/labels.md. Edit it freely: an update merges only what changed upstream. -->
+<!-- /setup-workflow wrote this from DBordeleau/skills@0b2699e, fragments/labels.md. Edit it freely: an update merges only what changed upstream. -->
 
 # Labels
 

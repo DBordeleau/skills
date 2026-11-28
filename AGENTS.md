@@ -7,6 +7,7 @@ Everything here is plain markdown and plain `git`. There is no CLI to install, n
 - **Job 1 — set this workflow up on a machine.** The user said something like "set up my workflow from this repo".
 - **Job 2 — set this workflow up in a project.** The user said something like "set this repo up for my workflow". Run the `setup-workflow` skill; if skills aren't available in your tool, read [skills/setup-workflow/SKILL.md](skills/setup-workflow/SKILL.md) and follow it yourself.
 - **Job 3 — change the workflow.** The user wants a skill edited, added or removed. Read [skills/writing-for-agents/SKILL.md](skills/writing-for-agents/SKILL.md) first, then make the change here, in this repo. Never edit an installed copy: installed copies are links back to this one.
+  - **To change a fragment**, commit the edit to a file under `skills/setup-workflow/fragments/` without touching this repo's copy of it in `docs/agents/`. Then re-run `/setup-workflow` in this repo, in a later commit. The re-run brings the copy up to date and moves its provenance line to the fragment's new commit. A commit cannot name itself, so a commit that edits the fragment and the copy together leaves the provenance line naming an older commit. The next re-run then merges changes the copy already holds.
 
 If the user's request doesn't match any of those, they probably want the workflow *used*, not installed. See [WORKFLOW.md](WORKFLOW.md) for the daily loop.
 
