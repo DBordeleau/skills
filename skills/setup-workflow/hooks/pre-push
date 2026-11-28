@@ -5,6 +5,7 @@
 #    rejected on purpose: it moves through merged pull requests, not local pushes.
 # 2. When the pushed commit has a TESTING-SEAMS.md, each test file the push adds
 #    must sit under a path that file lists. The file states its format at its top.
+#    A push to a remote that has none of its commits skips this check.
 #
 # Enable with:  git config core.hooksPath .githooks
 # Deletions and tags pass. Override once with --no-verify.
@@ -135,6 +136,12 @@ check_seams() {
 	find_bases "$2" "$3"
 	# A push of commits the remote already has adds no file.
 	[ -n "$fresh" ] || return 0
+	# With no base, every old test file would count as added. ADR 0014 has
+	# nothing fail on the day a repo adopts the file, so the check passes.
+	if [ -z "$bases" ]; then
+		echo "Skipped the $SEAMS_FILE check on '$1', because the remote has none of its commits to measure the push against." >&2
+		return 0
+	fi
 	offending=$(added_outside "$2" $bases)
 	[ -n "$offending" ] || return 0
 

@@ -47,7 +47,8 @@ seams_file() {
 #   merge-default PATH
 #                  the remote's default branch gains a commit that adds PATH,
 #                  and the branch merges it
-# The step "remote" makes the remote have every commit so far.
+# The step "remote" makes the remote have every commit so far, and the step
+# "empty-remote" makes it have none, as a remote nobody has pushed to.
 make_repo() {
 	repos=$((repos + 1))
 	REPO="$WORK/repo$repos"
@@ -89,6 +90,10 @@ make_repo() {
 			;;
 		remote)
 			remote_has
+			continue
+			;;
+		empty-remote)
+			git update-ref -d refs/remotes/origin/main
 			continue
 			;;
 		merge-default)
@@ -272,6 +277,13 @@ make_repo "$(seams_file '*.test.sh' tests/)" 'merge-default old/a.test.sh'
 push feat/1-merge-default
 expect_pass
 expect_silent
+
+CASE='a push to a remote that has none of its commits'
+make_repo '' 'add old/a.test.sh' "seams $(seams_file '*.test.sh' tests/)" empty-remote
+push feat/1-first-push new
+expect_pass
+expect_not_says 'old/a.test.sh'
+expect_says "Skipped the TESTING-SEAMS.md check on 'feat/1-first-push', because the remote has none of its commits to measure the push against."
 
 CASE='one push that adds an entry and a test file under its path'
 make_repo "$(seams_file '*.test.sh' tests/)" "seams $(seams_file '*.test.sh' tests/ tools/)" 'add tools/a.test.sh'
