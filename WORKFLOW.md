@@ -62,7 +62,7 @@ A testing seam is the seam a test goes through, and each behaviour gets its test
 
 A repo lists the testing seams it has agreed to in `TESTING-SEAMS.md` at its root, and every agent reads that file before its first write. The pre-push hook rejects a push that adds a test file under no path the file lists. A repo with no testing seams file skips that check, and agents carry on without the file. A repo with tests gets its first file from a seam survey, and `/to-spec` offers one when it finds tests and no file. A repo with no tests gets its file from the first spec that adds a testing seam.
 
-A testing seam new to the repo also needs an entry in the testing seams file, and the entry takes the same route. You agree it in the spec or fix spec, which gives it in full. `/to-tickets` copies it into the one ticket that writes the first tests under its path. That ticket's implementer adds it in the same change as those tests, and creates the file if the repo has none. An implementer whose ticket carries no entry adds none. `code-review` rejects any added, changed or removed entry that no spec or fix spec names.
+A testing seam new to the repo also needs a seam entry in the testing seams file, and the seam entry takes the same route. You agree it in the spec or fix spec, which gives it in full. `/to-tickets` copies it into the one ticket that writes the first tests under its path. That ticket's implementer adds it in the same change as those tests, and creates the file if the repo has none. An implementer whose ticket carries no seam entry adds none. `code-review` rejects any added, changed or removed seam entry that no spec or fix spec names.
 
 ## Starting from the codebase
 
