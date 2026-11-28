@@ -66,6 +66,22 @@ _Avoid_: test level, test layer, test boundary
 A repo's list of the testing seams the user has agreed to, kept at the repo's root as `TESTING-SEAMS.md`.
 _Avoid_: seam registry, seams document, seam list
 
+**Seam entry**:
+One testing seam's listing in the testing seams file, under a heading of its own.
+_Avoid_: entry, record, row, seam listing
+
+**Test file patterns line**:
+The line in the testing seams file that says which file names count as test files.
+_Avoid_: pattern line, test glob
+
+**New seam entry**:
+The exact text a spec gives for a testing seam the testing seams file doesn't list yet.
+_Avoid_: new entry, added entry, entry proposal
+
+**Changed seam entry**:
+The exact text a spec gives to replace a listed seam entry. It keeps the seam entry's heading and the testing seam it names, and changes only what the seam entry says about that testing seam.
+_Avoid_: changed entry, updated entry, edited entry, entry change
+
 **Seam exception**:
 A testing seam below a module's main one, listed with the reason it earns tests of its own.
 _Avoid_: low-level seam, unit seam
