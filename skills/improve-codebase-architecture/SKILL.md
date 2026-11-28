@@ -1,6 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then interview the user through whichever one they pick.
+description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then interview the user through whichever one they pick. Or run a seam survey of a repo's existing tests to write its first testing seams file.
 disable-model-invocation: true
 ---
 
@@ -8,12 +8,17 @@ disable-model-invocation: true
 
 Surface architectural friction and propose **deepening opportunities**: refactors that turn shallow modules into deep ones. The aim is testability and AI-navigability.
 
+The skill has two entry points:
+
+- **Deepening review**, the process below. Run it unless the user asked for a seam survey.
+- **Seam survey**, for a repo that has tests and no `TESTING-SEAMS.md`. It proposes the repo's testing seams for the user to confirm and publishes them as a spec. Follow [SEAM-SURVEY.md](SEAM-SURVEY.md) in place of the process below.
+
 This command is _informed_ by the project's domain model and built on a shared design vocabulary:
 
 - Call the Skill tool with "codebase-design" for the architecture vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion, and don't drift into "component," "service," "API," or "boundary."
 - The domain language in `GLOSSARY.md` gives names to good seams; ADRs in `docs/adr/` record decisions this command should not re-litigate.
 
-## Process
+## Deepening review
 
 ### 1. Explore
 
@@ -68,6 +73,12 @@ Once the user picks a candidate, call the Skill tool with "plan-with-me" and run
 - **The user rejected the candidate with a load-bearing reason.** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
 
 To explore alternative interfaces for the deepened module during the interview, call the Skill tool with "codebase-design" and use its design-it-twice parallel sub-agent pattern.
+
+When the interview settles which tests survive, the tests at the lower testing seam leave only by a seam retirement the user picks. Name it in the interview's outcome, so the spec carries it.
+
+## Seam retirement
+
+[SEAM-RETIREMENT.md](SEAM-RETIREMENT.md) holds the seam retirement procedure: the ticket that carries one, and the break check that every deleted test needs. `to-tickets` copies its `## Procedure` into each seam retirement ticket, and `code-review` checks the implementer's list of deleted tests against the diff.
 
 ---
 

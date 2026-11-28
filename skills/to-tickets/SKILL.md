@@ -42,9 +42,12 @@ Give each ticket its **blocking edges**: the other tickets that must complete be
 Give each ticket its **testing line**: the testing seam and the seam builder for its slice, copied from the spec's seams list. Copy it and choose nothing. The user confirmed those testing seams when the spec was written, and a ticket that names another seam disagrees with its spec.
 
 - Find each seams-list item whose behaviour the ticket's slice builds, and write one testing line per item, in the form the templates below give. Copy the item's testing seam and seam builder as the spec words them, and its seam exception reason when it has one.
-- A fix spec has no seams list. Its tickets copy the testing seam and the seam builder from its `## Regression test`.
+- A seams-list item whose testing seam is new to the repo can end with the line `New entry for TESTING-SEAMS.md:` and a fenced block holding the entry, with all six fields and sometimes the test file patterns line above them. That entry is the only way the testing seam reaches the testing seams file, and one ticket carries it, the one that builds the module: the first, in dependency order, whose slice writes tests under the entry's path. When tests under that path already exist, the first ticket in dependency order carries it. Copy the fenced block into that ticket word for word, where the templates below show, and block every other ticket that writes tests under the path on it, since the pre-push hook rejects those tests until the entry is in the file. Copy only the entries the spec gives, and write none of your own.
+- A fix spec has no seams list. Its tickets copy the testing seam and the seam builder from its `## Regression test`. When that section ends with a new entry, the ticket that writes the regression test carries it, as above.
+- A seam retirement the spec names is one ticket, at effort `high`. Its testing line takes the seam retirement form below, and its body carries the `## Seam retirement` section that `## The ticket` in the `improve-codebase-architecture` skill's `SEAM-RETIREMENT.md` describes. Write one only for a seam retirement the spec names.
+- A spec from a seam survey has its first ticket add the testing seams file. That ticket carries every entry in the seams list, writes no test, and blocks every other ticket. Each setup move the spec names, moving copied setup into a seam builder, is one ticket, and its testing line names the testing seam that seam builder serves. Write one only for a setup move the spec names.
 - A ticket with no behaviour to test, such as a copy change, says so on its testing line.
-- When the spec has no seams list, or the slice builds a behaviour that no item covers, there is nothing to copy. Before you present the breakdown, agree the missing testing seams with the user once, by step 2 of `## Process` in the `to-spec` skill. The testing lines copy the testing seams and seam builders the user confirms.
+- When the spec has no seams list, or the slice builds a behaviour that no item covers, there is nothing to copy. Before you present the breakdown, agree the missing testing seams with the user once, by step 2 of `## Process` in the `to-spec` skill. Post the confirmed testing seams as a comment on the spec, written as a seams list in the form the `to-spec` template gives and with each confirmed new entry in full, so that `code-review` has them in writing. The testing lines and carried entries copy from that comment.
 
 ### 4. Quiz the user
 
@@ -53,6 +56,7 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Title**: short descriptive name
 - **Effort**: `medium` or `high`, by the rule in `docs/agents/conventions.md`
 - **Testing seam**: each testing seam and seam builder from the ticket's testing line, or that it has no behaviour to test
+- **New entry**: the `##` heading and path of each new entry the ticket carries, or none
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
 
@@ -60,6 +64,7 @@ Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)
 - Does each ticket carry the testing seam its slice is tested at?
+- Does each new entry sit in the ticket that writes the first tests under its path?
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any tickets be merged or split further?
 
@@ -76,7 +81,7 @@ Publish the approved tickets. **How** depends on the tracker `/setup-workflow` c
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 
-Do NOT close or modify any parent issue.
+Do NOT close or modify any parent issue. The one thing you add to it is the comment from step 3 that records the testing seams agreed for a spec with no seams list.
 
 <local-ticket-template>
 
@@ -87,6 +92,12 @@ Effort: <medium|high>
 Testing seam: <module>, through <its interface>. Seam builder: <seam builder>.
 
 **What to build:** the end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
+
+**New entry for TESTING-SEAMS.md:**
+
+```
+<the fenced block from the spec's seams-list item or the fix spec's `## Regression test`, word for word>
+```
 
 **Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
 
@@ -111,6 +122,12 @@ A reference to the parent issue on the tracker (if the source was an existing is
 
 The end-to-end behaviour this ticket makes work, from the user's perspective, not layer-by-layer implementation.
 
+## New entry for TESTING-SEAMS.md
+
+```
+<the fenced block from the spec's seams-list item or the fix spec's `## Regression test`, word for word>
+```
+
 ## Acceptance criteria
 
 - [ ] Criterion 1
@@ -128,13 +145,21 @@ The testing line sits below the effort line in both templates, one line per seam
 Testing seam: <module>, through <its interface>. Seam builder: <seam builder>. Seam exception: <reason>.
 ```
 
+A seam retirement ticket's testing line names the surviving testing seam and ends with the retired one:
+
+```
+Testing seam: <surviving module>, through <its interface>. Seam builder: <seam builder>. Retires: <retired module>, through <its interface>.
+```
+
 A ticket with no behaviour to test has one testing line:
 
 ```
 Testing seam: none. <why this ticket has no behaviour to test>.
 ```
 
-In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+A ticket that carries a new entry has the `New entry for TESTING-SEAMS.md` part, one fenced block per entry it carries, and every other ticket leaves that part out.
+
+In either form, avoid specific file paths or code snippets: they go stale fast. A carried new entry is the first exception: copy it whole, path and all, because it is the exact text that lands in the testing seams file. The second: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
 ---
 

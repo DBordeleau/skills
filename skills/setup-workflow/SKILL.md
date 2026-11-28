@@ -1,6 +1,6 @@
 ---
 name: setup-workflow
-description: "Configure a repo for this workflow: issue tracker, labels, conventions, domain docs, environment notes and the branch-name hook, all committed. Run it before the other skills, and again whenever a fragment changes upstream."
+description: "Configure a repo for this workflow: issue tracker, labels, conventions, domain docs, environment notes and the pre-push hook, all committed. Run it before the other skills, and again whenever a fragment or the hook changes upstream."
 disable-model-invocation: true
 ---
 
@@ -20,7 +20,7 @@ docs/agents/labels.md          ← the label vocabulary
 docs/agents/conventions.md     ← attribution, branch names, commits, cleanup, effort
 docs/agents/domain.md          ← where GLOSSARY.md and ADRs live, and how to read them
 docs/agents/environment.md     ← shell, dev server, checks: the per-machine gotchas
-.githooks/pre-push             ← branch-name enforcement
+.githooks/pre-push             ← branch names, and test files under the paths TESTING-SEAMS.md lists
 .gitattributes                 ← the LF line that keeps the hook's shebang working
 ```
 
@@ -33,7 +33,7 @@ Read the repo's actual starting state. Don't assume:
 - `git remote -v`: is this a GitHub repo? Which one? Is there a remote at all?
 - `AGENTS.md`, `CLAUDE.md`: does either exist? Is there already an `## Agent skills` section? **Are they tracked?** (`git ls-files --error-unmatch <file>`). An untracked `CLAUDE.md` is a finding, not a detail.
 - `docs/agents/`: does this skill's prior output already exist?
-- `GLOSSARY.md`, `GLOSSARY-MAP.md`, `docs/adr/`, and any `src/*/docs/adr/`.
+- `GLOSSARY.md`, `GLOSSARY-MAP.md`, `TESTING-SEAMS.md`, `docs/adr/`, and any `src/*/docs/adr/`.
 - `.agents/skills/` and `.claude/skills/`: repo-local skills. Two copies of the same skill is drift waiting to happen — note it.
 - `.githooks/`, `core.hooksPath`, and any existing hook you'd be extending rather than replacing.
 - The package manifest: the typecheck, test and lint commands, and the dev server command and port.
@@ -75,7 +75,10 @@ Read these before the first write of a session.
 - **Conventions**: attribution, branch names, commits, cleanup, effort. See `docs/agents/conventions.md`.
 - **Domain docs**: [single-context or multi-context]. See `docs/agents/domain.md`.
 - **Environment**: shell, dev server, checks. See `docs/agents/environment.md`.
+- **Testing seams**: the testing seams this repo has agreed to, and the paths the pre-push hook lets a test file sit under. See `TESTING-SEAMS.md` at the root. A repo that has no such file yet carries on without it and says nothing about it.
 ```
+
+Write that last bullet whether or not the repo has a `TESTING-SEAMS.md`. setup-workflow does not write the file.
 
 **Write the docs** from the seed fragments in this skill folder, filling in what you learned in step 1 (the real check commands, the real dev-server port, the real glossary paths):
 
@@ -96,7 +99,7 @@ Before creating one, check whether a label already fills that role under a diffe
 
 **Install the hook.** Add the line `.githooks/* text eol=lf` to the repo's `.gitattributes` if it isn't there, creating the file if needed, so a CRLF checkout can't break the shebang. Copy [hooks/pre-push](./hooks/pre-push) to `.githooks/pre-push` and stage it with `git add --chmod=+x .githooks/pre-push`. A plain `chmod +x` is not enough: on Windows git records the file as `100644`, and a clone on Linux or macOS then skips the hook because it isn't executable. Point git at the hook directory: `git config core.hooksPath .githooks`. `core.hooksPath` is local config, so it doesn't travel with a clone — add it to whatever the project already runs on install (an npm `prepare` script, a bootstrap task) so a fresh clone is covered, and say in `docs/agents/environment.md` how to set it by hand.
 
-If a `pre-push` hook already exists, extend it rather than replacing it, and add a test for the branch-name check if the repo has somewhere tests live.
+If a `pre-push` hook already exists, extend it rather than replacing it: the repo's own checks stay, and this hook's checks go in beside them. If the repo has somewhere tests live, add a test for the repo's own checks. Once the repo has a `TESTING-SEAMS.md`, that test file sits under a path the file lists, because the hook rejects a push that adds a test file anywhere else.
 
 **Fix what step 1 found untracked.** If `AGENTS.md`, `CLAUDE.md`, `docs/agents/` or a repo-local skill under `.agents/skills/` is untracked, add it. If the same skill exists under both `.agents/skills/` and `.claude/skills/`, say so and offer to keep `.agents/skills/` as the one copy, with `.claude/skills/<name>` a symlink or directory junction to it (gitignored). If links aren't available on this machine, don't copy: add a line to the config file pointing Claude Code at `.agents/skills/` instead. Two copies drift; a pointer can't.
 
@@ -113,10 +116,13 @@ Then check your own work and report each of these in one line:
 - The hook is committed executable with LF endings: `git ls-files -s .githooks/pre-push` starts with `100755`, and `git ls-files --eol .githooks/pre-push` shows `i/lf`.
 - The hook fires: on a throwaway branch with a bad name, a dry-run push is rejected (`git push --dry-run origin HEAD:refs/heads/bad-name`), and a well-named one isn't.
 - Each `docs/agents/*.md` file has its placeholders filled, with no `<!-- fill in -->` and no `@COMMIT` left.
+- Whether the repo has a testing seams file, `TESTING-SEAMS.md` at its root. setup-workflow does not write one. When it is missing, name the seam survey in `/improve-codebase-architecture`, which writes a first file from the tests a repo has. In a repo with no tests, the first spec that adds a testing seam writes it instead.
 
 ## Re-running on a repo that is already set up
 
 A repo's `docs/agents/*.md` are copies, committed so that a clone has them without this skills repo. That means a fragment changing upstream reaches no repo on its own, and the repo's copy has almost certainly been edited since: real check commands, a shell quirk, a hook path. **Never overwrite them with the current fragment.** Merge only what changed upstream, so local edits survive.
+
+### Fragments
 
 For each `docs/agents/<name>.md` that carries a provenance line:
 
@@ -135,9 +141,24 @@ For each `docs/agents/<name>.md` that carries a provenance line:
 
 Then report, per file: unchanged, merged cleanly, or merged with conflicts you resolved. A file with no provenance line was written from scratch, so say that it needs a human read instead of a merge.
 
-Re-run the label and hook steps too, since both are idempotent: a renamed label role or a changed hook will not have reached the repo either. Ask before renaming a label a second time.
+### The hook
 
-Finish by naming the daily loop the repo is now set up for, as `WORKFLOW.md` in the skills repo draws it. The feature path is `/plan-with-me` → `/to-spec` → `/to-tickets` if advised → `/implement` or `/implement-spec` → `code-review` → `pr`. The bug path is `report-bug` → `/diagnose`, which stops twice for the user and then either fixes the bug now through `code-review` and `pr`, or leaves a fix spec for `/implement` or `/to-tickets`. Mention that `docs/agents/*.md` can be edited directly later, and that re-running this skill brings in later fragment changes without losing those edits.
+`.githooks/pre-push` is a copy as well, and a changed hook reaches the repo only through this re-run. The copy has no provenance line, so find its base by content. Work in a POSIX shell, for the reason step 2 of the fragment merge gives.
+
+1. If the repo's `.githooks/pre-push` only runs `skills/setup-workflow/hooks/pre-push` from its own working tree, as the skills repo's own wrapper does, it already runs the current hook. Leave it alone and go to the report.
+2. List every past version of the hook: `git -C $SKILLS log --format=%h -- skills/setup-workflow/hooks/pre-push`. Write each one to a temporary file outside the repo with `git -C $SKILLS show <commit>:skills/setup-workflow/hooks/pre-push`, and compare it with the repo's copy using `git diff --no-index --quiet <file> .githooks/pre-push`, where exit 0 means identical.
+3. If the repo's copy matches the newest version, the hook is current. Leave it alone.
+4. If it matches an older version, the repo never changed its hook. Copy the current [hooks/pre-push](./hooks/pre-push) over it.
+5. If it matches no version, the repo extended the hook with its own checks. Take as `BASE` the past version with the fewest changed lines against the repo's copy, as `git diff --no-index --numstat` counts them. Write `BASE`'s version to `base.md` and the current hook to `other.md`, then run `git merge-file .githooks/pre-push base.md other.md`. Its exit codes mean what step 4 of the fragment merge says. Resolve each conflict so that the repo's own checks stay and the upstream checks come in whole, and show the user each conflict and how you resolved it.
+6. After a copy or a merge, stage the file with `git add --chmod=+x .githooks/pre-push`, and add the `.gitattributes` line from "Install the hook" if it is missing. Then run the hook checks from step 5 of a first setup: mode `100755`, `i/lf`, and the two dry-run pushes. If the repo has a test for its own checks, run it too.
+
+Report the hook as unchanged, left as a wrapper, replaced, or merged with the conflicts you resolved.
+
+### Labels, then the summary
+
+Re-run the label step too, since it is idempotent: a renamed label role will not have reached the repo either. Ask before renaming a label a second time.
+
+Finish by naming the daily loop the repo is now set up for, as `WORKFLOW.md` in the skills repo draws it. The feature path is `/plan-with-me` → `/to-spec` → `/to-tickets` if advised → `/implement` or `/implement-spec` → `code-review` → `pr`. The bug path is `report-bug` → `/diagnose`, which stops twice for the user and then either fixes the bug now through `code-review` and `pr`, or leaves a fix spec for `/implement` or `/to-tickets`. Say whether the repo has a testing seams file, as step 5 of a first setup reports it. Mention that `docs/agents/*.md` can be edited directly later, and that re-running this skill brings in later fragment and hook changes without losing those edits.
 
 ---
 

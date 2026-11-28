@@ -33,7 +33,7 @@ The upper diagram is the feature path and the lower one is the bug path. They me
 
 **`/implement-spec`** builds a whole spec's ticket graph. It works the frontier across concurrent implementer sub-agents, each on its own worktree, and merges them onto one integration branch.
 
-**`code-review`** runs two reviews of the diff in parallel. Standards asks whether the code follows this repo's documented standards plus a fixed smell baseline, and runs three test checks in every repo: a second test of one behaviour, a test that imports past the interface it tests, and setup copied from another test file. Spec asks whether the code does what the issue asked for, and whether each test sits at the testing seam the spec names. The two are reported side by side and never merged, so one cannot mask the other. Both implement skills call it before they finish.
+**`code-review`** runs two reviews of the diff in parallel. Standards asks whether the code follows this repo's documented standards plus a fixed smell baseline, and runs three test checks in every repo: a second test of one behaviour, a test that imports past the interface it tests, and setup copied from another test file. Spec asks whether the code does what the issue asked for, whether each test sits at the testing seam the spec names, and whether the spec names every change to the testing seams file. The two are reported side by side and never merged, so one cannot mask the other. Both implement skills call it before they finish.
 
 **`pr`** writes the PR body: a summary of what the change makes possible, before and after evidence, and a note on whether the merge is a one-way or two-way door.
 
@@ -60,9 +60,17 @@ A fix spec states the root cause, the fix and the regression test. `/implement` 
 
 A testing seam is the seam a test goes through, and each behaviour gets its tests at one. You agree it once, in `/to-spec` for a feature or in `/diagnose` for a bug. It is then written in the spec's seams list, in each ticket's testing line, or in the fix spec's `## Regression test`. Implementers read it there and don't ask you again. `code-review` checks that every test in the diff sits at it. When a test lands at the wrong seam, check what was agreed, then what was written, then what the review reported.
 
+A repo lists the testing seams it has agreed to in `TESTING-SEAMS.md` at its root, and every agent reads that file before its first write. The pre-push hook rejects a push that adds a test file under no path the file lists. A repo with no testing seams file skips that check, and agents carry on without the file. A repo with tests gets its first file from a seam survey, and `/to-spec` offers one when it finds tests and no file. A repo with no tests gets its file from the first spec that adds a testing seam.
+
+A testing seam new to the repo also needs an entry in the testing seams file, and the entry takes the same route. You agree it in the spec or fix spec, which gives it in full. `/to-tickets` copies it into the one ticket that writes the first tests under its path. That ticket's implementer adds it in the same change as those tests, and creates the file if the repo has none. An implementer whose ticket carries no entry adds none. `code-review` rejects any added, changed or removed entry that no spec or fix spec names.
+
 ## Starting from the codebase
 
 **`/improve-codebase-architecture`** scans a repo for deepening opportunities, the refactors that turn a shallow module into a deep one, and writes them up as an HTML report you can read. Pick a candidate and it runs the `/plan-with-me` interview over that one, which puts you back on the loop above at `/to-spec`. Use it when you want the next piece of work to come out of the code rather than out of an idea.
+
+Its second entry point is the seam survey, for a repo that has tests and no testing seams file. A sub-agent inventories every place the tests go through today, grouped by module, with test counts. The survey proposes one testing seam for each module and sorts each other seam into a seam exception, with its reason, or a seam retirement. The report also lists the tests at seams marked for retirement, the behaviours tested at two seams, and the setup copied across test files. You confirm the testing seams one module at a time and pick the seam retirements and setup moves you want. The survey publishes a spec with those, and moves and deletes no test. `/to-tickets` turns it into a first ticket that adds the testing seams file with only the seams you confirmed, then one ticket per seam retirement and one per setup move.
+
+It also holds the seam retirement procedure, for tests left at a testing seam you no longer want. You pick each seam retirement, a spec names it, and `/to-tickets` makes it one ticket at effort `high` that names the retired testing seam and the surviving one. For each test at the retired testing seam, the implementer runs a break check. It breaks the behaviour the test guards and runs the tests at the surviving testing seam. When one fails, it deletes the lower test. When none fails, it first writes the case at the surviving testing seam and watches it fail on the same break. Its report lists each deleted test beside the surviving test that failed for it, and `code-review` rejects a deleted test the list doesn't account for. A testing seam listed in the testing seams file leaves it only when a spec names the removal and a seam retirement ticket carries it out.
 
 ## Supporting skills
 
@@ -76,9 +84,9 @@ Other skills consult these. You do not run them as sessions.
 
 ## Per-repo setup
 
-**`/setup-workflow`** sets a repo up, then runs again whenever a fragment in the skills repo changes. It writes the tracked config the rest of the loop reads: `docs/agents/issue-tracker.md`, `labels.md`, `conventions.md`, `domain.md` and `environment.md`, the `## Agent skills` block in `AGENTS.md`, the labels themselves, and the branch-name hook.
+**`/setup-workflow`** sets a repo up, then runs again whenever a fragment or the pre-push hook in the skills repo changes. It writes the tracked config the rest of the loop reads: `docs/agents/issue-tracker.md`, `labels.md`, `conventions.md`, `domain.md` and `environment.md`, the `## Agent skills` block in `AGENTS.md`, the labels themselves, and the pre-push hook, which checks branch names and where test files sit.
 
-Those files are copies, so a change in the skills repo reaches no repo until you re-run it there. A later run merges only what changed upstream and keeps whatever was filled in for that repo. [README.md](README.md#getting-a-change-onto-the-other-machines-and-repos) has the other three update cases.
+Those files are copies, so a change in the skills repo reaches no repo until you re-run it there. A later run merges only what changed upstream and keeps whatever was filled in for that repo, including checks the repo added to its hook. [README.md](README.md#getting-a-change-onto-the-other-machines-and-repos) has the other three update cases.
 
 ## Three principles to guide you
 

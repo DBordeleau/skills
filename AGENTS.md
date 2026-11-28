@@ -98,9 +98,9 @@ To find whether a machine's policy block is stale, compare the commit in its `In
 
 ### In a repo
 
-A repo's `docs/agents/*.md` are copies, committed so a clone has them without this repo, and they get edited locally once the repo is real. A fragment changing here reaches no repo on its own.
+A repo's `docs/agents/*.md` and its `.githooks/pre-push` are copies, committed so a clone has them without this repo, and they get edited locally once the repo is real. A fragment or `skills/setup-workflow/hooks/pre-push` changing here reaches no repo on its own.
 
-Updating one means re-running `/setup-workflow` in it, which merges the upstream change into the repo's copy rather than overwriting it. The procedure is "Re-running on a repo that is already set up" in [skills/setup-workflow/SKILL.md](skills/setup-workflow/SKILL.md), and it works off the commit in each file's provenance line.
+Updating one means re-running `/setup-workflow` in it, which merges the upstream change into the repo's copy rather than overwriting it. The procedure is "Re-running on a repo that is already set up" in [skills/setup-workflow/SKILL.md](skills/setup-workflow/SKILL.md). It works off the commit in each fragment copy's provenance line, and off the past version of the hook that the repo's copy started from.
 
 There is no list of which repos have been set up. To find them, grep for `/setup-workflow wrote this` across the repos the user works in.
 
@@ -119,3 +119,4 @@ Read these before the first write of a session.
 - **Conventions**: attribution, branch names, commits, cleanup, effort. See `docs/agents/conventions.md`.
 - **Domain docs**: single-context. See `docs/agents/domain.md`.
 - **Environment**: shell, dev server, checks. See `docs/agents/environment.md`.
+- **Testing seams**: the testing seams this repo has agreed to, and the paths the pre-push hook lets a test file sit under. See `TESTING-SEAMS.md`.

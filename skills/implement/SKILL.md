@@ -53,13 +53,15 @@ The user confirmed the testing seams when the spec was written, and they arrive 
 - A spec's seams list, in its Testing Decisions section, names them for every behaviour the spec touches. A ticket with no testing line takes them from its spec's seams list.
 - A fix spec's `## Regression test` names its testing seam, and the user confirmed it with the root cause in `/diagnose`.
 
-Go on to step 5 once each behaviour the work builds has its testing seam.
+A testing seam new to the repo arrives with its new entry for the testing seams file, a fenced block under the line `New entry for TESTING-SEAMS.md`: in the ticket, in the spec's seams-list item, or at the end of the fix spec's `## Regression test`. The implementer whose slice writes the first tests under the entry's path carries it, or the first implementer when tests under that path already exist. Point that implementer's brief at the entry by its `##` heading and where it is written, and give no other implementer an entry. When the repo has no `TESTING-SEAMS.md`, that brief also gives the absolute path of `hooks/testing-seams-format.md`, which holds the format header, in the `setup-workflow` skill's directory beside this skill's own.
+
+Go on to step 5 once each behaviour the work builds has its testing seam and each new entry has its implementer.
 
 When the spec has no seams list, as with a spec written before seams lists existed, agree the testing seams with the user once, here. From the notes, propose a testing seam for each behaviour the work touches, preferring the one its existing tests go through, and choose by the seam rule:
 
 > **The seam rule.** Each behaviour gets its tests at one testing seam: the highest one where a test can observe the behaviour and still run fast and deterministically. A lower seam gets tests only as a seam exception, for cases the higher seam can't reach at a reasonable cost, such as a large set of input combinations or an error path that is hard to trigger from above.
 
-Give each proposed testing seam a one-line note on what a test there catches and what it misses, and name its seam builder. Confirm them with the user before any test is written. Before you brief any implementer, post the confirmed testing seams as a comment on the spec, written as a seams list in the form the `to-spec` template gives, so that `code-review` has them in writing. Then pass them in each brief.
+Give each proposed testing seam a one-line note on what a test there catches and what it misses, and name its seam builder. Confirm them with the user before any test is written. Before you brief any implementer, post the confirmed testing seams as a comment on the spec, written as a seams list in the form the `to-spec` template gives and with each confirmed new entry in full, so that `code-review` has them in writing. Then pass them in each brief.
 
 ### 5. Plan the slices
 
@@ -69,7 +71,7 @@ Break the work into **vertical slices**, each a tracer bullet: a narrow but comp
 
 One slice, one sub-agent, serially (they share the working tree, so they cannot run in parallel). When the spec or ticket opens with an effort line, give each implementer that effort, as `docs/agents/conventions.md` maps it. Each implementer:
 
-- gets pointers only: the ticket, the notes path, the testing seams from step 4, the slice, the branch;
+- gets pointers only: the ticket, the notes path, the testing seams from step 4 and any new entry its slice carries, the slice, the branch;
 - calls the Skill tool with `tdd` and builds the slice test-first at those testing seams;
 - runs the typechecker and the slice's own tests itself, until green;
 - commits to the branch, following the repo's commit conventions;
@@ -77,6 +79,8 @@ One slice, one sub-agent, serially (they share the working tree, so they cannot 
 - reports back **under 200 words**: what it built, what it committed, which testing seams it tested, anything it hit that changes the plan.
 
 On a fix spec, the brief also tells the implementer to follow `## Fixing a bug` in `tdd`, and to put the output those rules say to keep in its report.
+
+On a seam retirement ticket, one whose testing line names a testing seam after `Retires:`, the brief tells the implementer to follow the ticket's `## Seam retirement` section and to put its list of deleted tests in its report.
 
 If an implementer reports something that changes the plan, re-plan the remaining slices before dispatching the next one. When a testing seam an implementer was given can't observe the behaviour, the implementer stops and reports it. Take its report to the user, who decides the testing seam, before dispatching that slice again.
 
@@ -92,12 +96,12 @@ When every slice is green, dispatch one sub-agent to run the **full** suite, the
 
 ### 9. Review and fix
 
-Call the Skill tool with `code-review` against the point you branched from. On a fix spec, pass it the implementer's report that holds the regression test's output. Fix everything it raises in a **single fresh implementer sub-agent**, given the review findings and the notes path. Defects it lists as older than the diff are bug reports to file in step 10, not findings to fix.
+Call the Skill tool with `code-review` against the point you branched from. On a fix spec, pass it the implementer's report that holds the regression test's output. On a seam retirement ticket, pass it the report that lists the deleted tests. Fix everything it raises in a **single fresh implementer sub-agent**, given the review findings and the notes path. Defects it lists as older than the diff are bug reports to file in step 10, not findings to fix.
 
 ### 10. Finish
 
 - File the bugs your sub-agents and the review found outside the work: call the Skill tool with `report-bug` once, for all of them together.
-- Push the branch.
+- Push the branch. A rejection from the pre-push hook, here or in step 7, goes to an implementer to fix, since only the user pushes with `--no-verify`.
 - If a draft PR exists, mark it ready for review. Otherwise resolve each ticket in scope the way the issue tracker closes work, and report the branch.
 - Clean up: remove any worktree you created, prune stale ones, and delete merged local branches, as `docs/agents/conventions.md` requires. You are not done until this is done.
 
