@@ -53,13 +53,13 @@ The user confirmed the testing seams when the spec was written, and they arrive 
 - A spec's seams list, in its Testing Decisions section, names them for every behaviour the spec touches. A ticket with no testing line takes them from its spec's seams list.
 - A fix spec's `## Regression test` names its testing seam, and the user confirmed it with the root cause in `/diagnose`.
 
-The testing seams file changes only through fenced blocks the spec gives, in the ticket, in the spec's seams-list item, or at the end of the fix spec's `## Regression test`. Each block sits under one of three marker lines, and one implementer carries it:
+The testing seams file changes only through fenced blocks the spec gives, in the ticket, in the spec's seams-list item, or at the end of the fix spec's `## Regression test`. Each fenced block sits under one of three marker lines:
 
-- `New seam entry for TESTING-SEAMS.md` holds the new seam entry for a testing seam new to the repo. The implementer whose slice writes the first tests under the seam entry's path carries it, or the first implementer when tests under that path already exist.
-- `Changed seam entry for TESTING-SEAMS.md` holds a changed seam entry for a listed testing seam. The implementer whose slice builds the seam builder it names carries it. Without one, the implementer whose slice first adds tests at that testing seam carries it, and without either, the first implementer.
-- `Changed test file patterns line for TESTING-SEAMS.md` holds a changed test file patterns line. The implementer whose slice writes the first test file the new line is needed for carries it, or the first implementer when no slice does.
+- `New seam entry for TESTING-SEAMS.md` holds the new seam entry for a testing seam new to the repo.
+- `Changed seam entry for TESTING-SEAMS.md` holds a changed seam entry for a listed testing seam.
+- `Changed test file patterns line for TESTING-SEAMS.md` holds a changed test file patterns line.
 
-Point that implementer's brief at each block it carries by its marker, its `##` heading when it has one, and where it is written. Give no other implementer the block. When the repo has no `TESTING-SEAMS.md`, the brief carrying a new seam entry also gives the absolute path of `hooks/testing-seams-format.md`, which holds the format header, in the `setup-workflow` skill's directory beside this skill's own.
+One implementer carries each fenced block. Pick its slice the way step 3 of `## Process` in the `to-tickets` skill picks a ticket, reading slice for ticket. Point that implementer's brief at each fenced block it carries by its marker, its `##` heading when it has one, and where it is written. Give no other implementer that fenced block. When the repo has no `TESTING-SEAMS.md`, the brief carrying a new seam entry also gives the absolute path of `hooks/testing-seams-format.md`, which holds the format header, in the `setup-workflow` skill's directory beside this skill's own.
 
 Go on to step 5 once each behaviour the work builds has its testing seam and each new seam entry, changed seam entry and changed test file patterns line has its implementer.
 
