@@ -53,7 +53,7 @@ Setting up and writing:
 - `tdd`, `domain-modeling`, `codebase-design` and `writing-for-agents` hold the reference the other skills consult.
 - `unslop` cuts AI tells from anything written for a person.
 
-A project can list the testing seams it has agreed to in `TESTING-SEAMS.md` at its root. Each entry names a module, the interface a test calls, and the directory its test files live under. Agents read the file before their first write. The pre-push hook rejects a badly named branch, and a push that adds a test file outside the directories the file lists. In a project with no testing seams file, the hook checks only the branch name. A project with tests gets its first file from the seam survey.
+A project can list the testing seams it has agreed to in `TESTING-SEAMS.md` at its root. Each seam entry names a module, the interface a test calls, and the directory its test files live under. Agents read the file before their first write. The pre-push hook rejects a badly named branch, and a push that adds a test file outside the directories the file lists. In a project with no testing seams file, the hook checks only the branch name. A project with tests gets its first file from the seam survey.
 
 ## Layout
 

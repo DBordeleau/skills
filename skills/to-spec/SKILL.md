@@ -18,15 +18,19 @@ Read `docs/agents/issue-tracker.md`, `docs/agents/labels.md` and `docs/agents/co
 
 The rule keeps the number of testing seams across the codebase low, and the ideal number is one. Where you find the testing seams depends on what the repo holds:
 
-- **A testing seams file**, `TESTING-SEAMS.md` at the repo's root. Read it in place of searching the tests. For each behaviour the spec touches, pick the listed testing seam that can observe it. Where no listed testing seam can, propose a new one, mark it as new to the repo, and write its new entry.
-- **No testing seams file and no tests.** Every testing seam you propose is new to the repo, and each gets a new entry.
+- **A testing seams file**, `TESTING-SEAMS.md` at the repo's root. Read it in place of searching the tests. For each behaviour the spec touches, pick the listed testing seam that can observe it. Where no listed testing seam can, propose a new one, mark it as new to the repo, and write its new seam entry.
+- **No testing seams file and no tests.** Every testing seam you propose is new to the repo, and each gets a new seam entry.
 - **Tests and no testing seams file.** First offer the user the seam survey, which writes the repo's first testing seams file from the tests it has. If the user takes it, stop and tell them to run `/improve-codebase-architecture` and ask for a seam survey, then to rerun `/to-spec` once that file is merged. Otherwise, for each behaviour the spec touches, search the repo's existing tests for where that behaviour is tested today, and prefer the testing seam those tests go through. Propose a new testing seam only where no existing seam can observe the behaviour, and mark it as new to the repo.
 
-For each testing seam, find its seam builder: the one its entry names, or else the shared setup the tests at that seam already use. When the seam has none, the work creates one.
+For each testing seam, find its seam builder: the one its seam entry names, or else the shared setup the tests at that seam already use. When the seam has none, the work creates one.
 
-A **new entry** is the exact text that will land in the testing seams file: a `##` heading and all six fields, in the form the file's `## Format` section gives. In a repo with no file, take the form from `testing-seams-format.md` in the `hooks/` folder of the `setup-workflow` skill. Name the seam builder the work will create. A seam exception gets a new entry like any other, and its Covers field states the narrow reason it earns tests of its own. When the repo has no file yet, or the new seam's test files match no listed pattern, put the test file patterns line above the entry, as the file will read with it.
+A **new seam entry** is the exact text that will land in the testing seams file: a `##` heading and all six fields, in the form the file's `## Format` section gives. In a repo with no file, take the form from `testing-seams-format.md` in the `hooks/` folder of the `setup-workflow` skill. Name the seam builder the work will create. A seam exception gets a new seam entry like any other, and its Covers field states the narrow reason it earns tests of its own. When the repo has no file yet, or the new seam's test files match no listed pattern, put the test file patterns line above the seam entry, as the file will read with it.
 
-Show the user every proposed testing seam, each with a one-line note on what a test there catches and what it misses, every seam exception with its reason, and every new entry in full. Wait for the user to confirm them before you write the spec. The confirmed testing seams fill the seams list in the template's Testing Decisions section, and each confirmed new entry goes into its item word for word.
+A **changed seam entry** is the exact text that will replace a listed seam entry. Propose one for a listed testing seam when the work plans a seam builder its seam entry doesn't name, or when the work shows its Covers or Misses field to be wrong. It copies the listed seam entry's `##` heading, Module, Interface and Path word for word, and changes only Covers, Misses and Seam builder. A change to any other field is a seam retirement plus a new seam entry, as `SEAM-RETIREMENT.md` in the `improve-codebase-architecture` skill describes. Write at most one changed seam entry for each listed seam entry, holding every field the spec changes, and none for a testing seam the spec retires.
+
+When the work's test files at a listed testing seam match no listed pattern, the test file patterns line changes too. Put the new line above the new seam entry or changed seam entry its tests need, or, when no seam entry changes with it, give it alone as a **changed test file patterns line**.
+
+Show the user every proposed testing seam, each with a one-line note on what a test there catches and what it misses, every seam exception with its reason, and every new seam entry in full. Show each changed seam entry and the listed seam entry it replaces in full, side by side, and name the fields that differ. For any change to the test file patterns line, show the old line and the new one, and name each pattern the new line removes, since files matching only that pattern stop counting as test files. Wait for the user to confirm them before you write the spec. The confirmed testing seams fill the seams list in the template's Testing Decisions section, and each confirmed new seam entry, changed seam entry and changed test file patterns line goes into its item word for word.
 
 3. Call the Skill tool with `unslop`, write the spec using the template below, and apply its rules to every section before publishing. A spec is read by humans for months; the template's headings are a fixed format and stay as they are. Then publish it to the project issue tracker. Label it as a spec that is ready to implement (`docs/agents/labels.md` gives the strings), and remove the planning label if you are rewriting an issue that carried one. No further planning pass is needed.
 
@@ -95,10 +99,18 @@ The seams list opens with `**Seams.**` and holds one item per behaviour or group
   - Catches: <what a test here catches>. Misses: <what it misses>.
   - Seam builder: <the shared setup the tests at this seam already use> | created by this work
   - Seam exception: <why the seam above can't reach these cases at a reasonable cost>
-  - New entry for TESTING-SEAMS.md: <the new entry, in a fenced block on the lines below>
+  - New seam entry for TESTING-SEAMS.md: <the new seam entry, in a fenced block on the lines below>
+  - Changed seam entry for TESTING-SEAMS.md: <the changed seam entry, in a fenced block on the lines below>
+  - Changed test file patterns line for TESTING-SEAMS.md: <the new test file patterns line, in a fenced block on the lines below>
 ```
 
-For a listed testing seam, `Testing seam` copies the module and the interface from its entry, and `Seam builder` copies the entry's seam builder. `Seam builder` reads `created by this work` when the seam has no shared setup yet. Only a seam exception has the `Seam exception` line. It is an item like any other, at the lower seam, holding the cases its reason covers. Only an item whose testing seam is new to the repo has the `New entry for TESTING-SEAMS.md:` line, and it has it whenever the repo has a testing seams file or has no tests. The exception is a spec from a seam survey, where every item has the line, since the survey writes the repo's first testing seams file. The fenced block holds the new entry the user confirmed, unchanged, with the test file patterns line above it when step 2 calls for one. The entry's path is the one file path a spec gives.
+For a listed testing seam, `Testing seam` copies the module and the interface from its seam entry. `Seam builder` copies the seam entry's seam builder, or the changed seam entry's when the item has one. `Seam builder` reads `created by this work` when the seam has no shared setup yet. Only a seam exception has the `Seam exception` line. It is an item like any other, at the lower seam, holding the cases its reason covers.
+
+Only an item whose testing seam is new to the repo has the `New seam entry for TESTING-SEAMS.md:` line. It has the line whenever the repo has a testing seams file or has no tests. The exception is a spec from a seam survey, where every item has the line, since the survey writes the repo's first testing seams file. The fenced block holds the new seam entry the user confirmed, unchanged. The test file patterns line sits above the new seam entry when step 2 calls for one.
+
+Only an item whose testing seam is listed can have the `Changed seam entry for TESTING-SEAMS.md:` line. It has the line only when the user confirmed a changed seam entry for it. Its fenced block holds that changed seam entry, unchanged. A changed test file patterns line sits above the changed seam entry when the line changes with it.
+
+The `Changed test file patterns line for TESTING-SEAMS.md:` line holds a test file patterns line that changes alone. It goes on the item whose tests the change concerns. A seam entry's path, in a new seam entry or a changed seam entry, is the one file path a spec gives.
 
 <seams-list-example>
 **Seams.**
@@ -114,7 +126,7 @@ For a listed testing seam, `Testing seam` copies the module and the interface fr
   - Catches: a rounding error in any one combination. Misses: whether `transfer` applies the rounded amount.
   - Seam builder: created by this work
   - Seam exception: covering every combination through `transfer` takes one account setup per combination.
-  - New entry for TESTING-SEAMS.md:
+  - New seam entry for TESTING-SEAMS.md:
 
     ```
     ## Interest rounding

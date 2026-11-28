@@ -8,7 +8,7 @@ Each seam retirement is one ticket, so it can be reviewed and merged alone. Its 
 
 - Its testing line names the surviving testing seam, where the procedure writes any new test, and ends with `Retires:` and the retired testing seam. The `to-tickets` skill gives the line's form.
 - Its body holds a `## Seam retirement` section with the text under `## Procedure` below, copied word for word. An implementer gets only its ticket and its brief, so the procedure reaches it through that section.
-- When the retired testing seam is listed in `TESTING-SEAMS.md`, the spec names the entry's removal, and the ticket removes the entry in the same change that deletes the last test under its path. A listed testing seam leaves the testing seams file by the same approved route it entered by.
+- When the retired testing seam is listed in `TESTING-SEAMS.md`, the spec names the seam entry's removal, and the ticket removes the seam entry in the same change that deletes the last test under its path. A listed testing seam leaves the testing seams file by the same approved route it entered by.
 
 ## Procedure
 
