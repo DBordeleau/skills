@@ -101,7 +101,7 @@ Call the Skill tool with `code-review` against the point you branched from. On a
 ### 10. Finish
 
 - File the bugs your sub-agents and the review found outside the work: call the Skill tool with `report-bug` once, for all of them together.
-- Push the branch.
+- Push the branch. A rejection from the pre-push hook, here or in step 7, goes to an implementer to fix, since only the user pushes with `--no-verify`.
 - If a draft PR exists, mark it ready for review. Otherwise resolve each ticket in scope the way the issue tracker closes work, and report the branch.
 - Clean up: remove any worktree you created, prune stale ones, and delete merged local branches, as `docs/agents/conventions.md` requires. You are not done until this is done.
 

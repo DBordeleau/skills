@@ -96,7 +96,7 @@ Both fix exits start here, so the issue shows the same trail whichever one ran. 
    - reports back **under 200 words**, with the output `## Fixing a bug` says to keep.
 4. **When the implementer stops** for a reason `## Fixing a bug` in `tdd` gives, go back to gate 2 in step 4 and show the user the new evidence. A root cause the user confirms there means rewriting the fix spec and dispatching again. If the user stops instead, comment the evidence on the issue and make the label move `labels.md` gives for a fix spec whose root cause proves wrong.
 5. Call the Skill tool with `code-review` against the point you branched from, and pass it the implementer's report that holds the regression test's output. Fix everything it raises in a single fresh implementer sub-agent at `high` effort, given the evidence rule, the review findings and the notes path. Defects the review lists as older than the diff are bug reports for step 6.
-6. If the issue tracker closes work through PRs, or the user asks for one, push the branch and open the PR, marked as closing the issue. Call the Skill tool with `pr` for the body, written as the user, with no co-author or tool credit. Otherwise, resolve the fix spec the way the issue tracker closes work, and report the branch.
+6. If the issue tracker closes work through PRs, or the user asks for one, push the branch and open the PR, marked as closing the issue. A rejection from the pre-push hook goes to an implementer to fix, since only the user pushes with `--no-verify`. Call the Skill tool with `pr` for the body, written as the user, with no co-author or tool credit. Otherwise, resolve the fix spec the way the issue tracker closes work, and report the branch.
 
 ### Spec and stop
 
