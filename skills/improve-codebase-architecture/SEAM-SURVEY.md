@@ -22,7 +22,7 @@ The inventory is done when every test file in the repo sits under exactly one te
 
 ## 2. Proposal
 
-For each module, propose one testing seam by the seam rule: the highest seam where a test can observe the module's behaviour and still run fast and deterministically. Sort each other seam of that module into one of two fates:
+For each module, propose one testing seam by the seam rule in `tdd`. Sort each other seam of that module into one of two fates:
 
 - **Seam exception.** It keeps tests of its own, for cases the proposed testing seam can't reach at a reasonable cost. State that reason.
 - **Seam retirement.** Its tests move to the proposed testing seam, or are deleted after a break check, by [SEAM-RETIREMENT.md](SEAM-RETIREMENT.md). Name the surviving testing seam.
@@ -30,6 +30,8 @@ For each module, propose one testing seam by the seam rule: the highest seam whe
 Draft a new entry for the proposed testing seam and for each seam exception, in the entry form: a `##` heading and all six fields. The Path is the directory the seam's tests already sit under. The seam builder is the one the inventory found, or the one a setup move would create. A seam exception's Covers field states its narrow reason. Put the test file patterns line above the first entry.
 
 Give every proposal a recommendation strength: `Strong`, `Worth exploring` or `Speculative`.
+
+This step is done when every module has one proposed testing seam with a recommendation strength, every other seam the inventory found has a fate, and the proposed testing seam and each seam exception have a draft entry.
 
 ## 3. Report
 
@@ -39,6 +41,8 @@ Write the report in the deepening review's report form: a self-contained HTML fi
 - **Module cards.** One `<article>` per module. Its title names the module. Its badge row holds the recommendation strength. It shows a diagram of the module's testing seams sized by test case count, with the proposed testing seam drawn as the deep module and each seam marked for retirement in red. Below the diagram come the proposed testing seam with its draft entry, then each other seam with its fate: a seam exception with its reason, or a seam retirement with its surviving testing seam.
 - **Cleanup.** Three lists. The tests at seams marked for retirement, by seam. The behaviours tested at two testing seams, with both tests. The setup copied across files, with the files and the seam builder it would move into.
 - **Top recommendation.** The seam retirement or setup move you would pick first, and why.
+
+This step is done when the report is open for the user with its absolute path given, it has a module card for every module, and every seam marked for retirement, behaviour tested at two seams and piece of copied setup from the inventory appears in a cleanup list.
 
 ## 4. Confirmation
 
@@ -53,7 +57,7 @@ This step is done when every module has an answer, and every seam retirement and
 Call the Skill tool with `unslop`. Write the spec in the template of the `to-spec` skill, apply the unslop rules to every section, and publish it to the issue tracker with the labels `to-spec` gives a spec that is ready to implement.
 
 - **The seams list** holds one item per confirmed testing seam and seam exception. Its behaviour is the module's behaviours, or the cases a seam exception's reason covers. It reads `New to the repo: no`, since the seam's tests exist, and ends with the confirmed entry under `New entry for TESTING-SEAMS.md:`, unchanged. The first item's block opens with the test file patterns line.
-- **Implementation Decisions** name each picked seam retirement, with its retired and surviving testing seams, and each picked setup move, with the copied setup, the files that hold it, and the seam builder it moves into. They state that the first ticket adds the testing seams file with every confirmed entry and writes no test.
+- **Implementation Decisions** name each picked seam retirement, with its retired and surviving testing seams, and each picked setup move, with the copied setup and the seam builder it moves into, named in glossary terms. They state that the first ticket adds the testing seams file with every confirmed entry and writes no test. The only file paths the spec gives are its entries' paths.
 - **Out of Scope** names each seam retirement and setup move the user left, and the modules left out of the file.
 
 Then recommend `/to-tickets` on the spec: one ticket that adds the testing seams file, then one ticket per seam retirement and one per setup move.
