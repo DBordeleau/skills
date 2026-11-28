@@ -1,6 +1,6 @@
 # Tool mapping: Claude Code
 
-**Status**: `verified` on 2026-11-27 with Claude Code 2.1.332. The dispatch check below passed on a real run at both effort levels.
+**Status**: `verified` on 2026-11-28 with Claude Code 2.1.332. The dispatch check below passed on a real run at both effort levels.
 
 **Installed when** `~/.claude/` exists.
 

@@ -1,6 +1,6 @@
 # Tool mapping: Codex
 
-**Status**: `verified` on 2026-11-26 with Codex 0.172.0. The dispatch check below passed on a real run at both effort levels.
+**Status**: `verified` on 2026-11-28 with Codex 0.172.0. The dispatch check below passed on a real run at both effort levels.
 
 **Installed when** `~/.codex/` exists.
 
