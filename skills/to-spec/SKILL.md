@@ -16,11 +16,17 @@ Read `docs/agents/issue-tracker.md`, `docs/agents/labels.md` and `docs/agents/co
 
 **The seam rule.** Each behaviour gets its tests at one testing seam: the highest one where a test can observe the behaviour and still run fast and deterministically. A lower seam gets tests only as a seam exception, for cases the higher seam can't reach at a reasonable cost, such as a large set of input combinations or an error path that is hard to trigger from above.
 
-The rule keeps the number of testing seams across the codebase low, and the ideal number is one. For each behaviour the spec touches, search the repo's existing tests for where that behaviour is tested today, and prefer the testing seam those tests go through. Propose a new testing seam only where no existing seam can observe the behaviour, and mark it as new to the repo.
+The rule keeps the number of testing seams across the codebase low, and the ideal number is one. Where you find the testing seams depends on what the repo holds:
 
-For each testing seam, find its seam builder: the shared setup the tests at that seam already use. When the seam has none, the work creates one.
+- **A testing seams file**, `TESTING-SEAMS.md` at the repo's root. Read it in place of searching the tests. For each behaviour the spec touches, pick the listed testing seam that can observe it. Where no listed testing seam can, propose a new one, mark it as new to the repo, and write its new entry.
+- **No testing seams file and no tests.** Every testing seam you propose is new to the repo, and each gets a new entry.
+- **Tests and no testing seams file.** For each behaviour the spec touches, search the repo's existing tests for where that behaviour is tested today, and prefer the testing seam those tests go through. Propose a new testing seam only where no existing seam can observe the behaviour, and mark it as new to the repo.
 
-Show the user every proposed testing seam, each with a one-line note on what a test there catches and what it misses, and every seam exception with its reason. Wait for the user to confirm them before you write the spec. The confirmed testing seams fill the seams list in the template's Testing Decisions section.
+For each testing seam, find its seam builder: the one its entry names, or else the shared setup the tests at that seam already use. When the seam has none, the work creates one.
+
+A **new entry** is the exact text that will land in the testing seams file: a `##` heading and all six fields, in the form the file's `## Format` section gives. In a repo with no file, take the form from `testing-seams-format.md` in the `hooks/` folder of the `setup-workflow` skill. Name the seam builder the work will create. A seam exception gets a new entry like any other, and its Covers field states the narrow reason it earns tests of its own. When the repo has no file yet, or the new seam's test files match no listed pattern, put the test file patterns line above the entry, as the file will read with it.
+
+Show the user every proposed testing seam, each with a one-line note on what a test there catches and what it misses, every seam exception with its reason, and every new entry in full. Wait for the user to confirm them before you write the spec. The confirmed testing seams fill the seams list in the template's Testing Decisions section, and each confirmed new entry goes into its item word for word.
 
 3. Call the Skill tool with `unslop`, write the spec using the template below, and apply its rules to every section before publishing. A spec is read by humans for months; the template's headings are a fixed format and stay as they are. Then publish it to the project issue tracker. Label it as a spec that is ready to implement (`docs/agents/labels.md` gives the strings), and remove the planning label if you are rewriting an issue that carried one. No further planning pass is needed.
 
@@ -81,9 +87,10 @@ The seams list opens with `**Seams.**` and holds one item per behaviour or group
   - Catches: <what a test here catches>. Misses: <what it misses>.
   - Seam builder: <the shared setup the tests at this seam already use> | created by this work
   - Seam exception: <why the seam above can't reach these cases at a reasonable cost>
+  - New entry for TESTING-SEAMS.md: <the new entry, in a fenced block on the lines below>
 ```
 
-`Seam builder` reads `created by this work` when the seam has no shared setup yet. Only a seam exception has the `Seam exception` line. It is an item like any other, at the lower seam, holding the cases its reason covers.
+For a listed testing seam, `Testing seam` copies the module and the interface from its entry, and `Seam builder` copies the entry's seam builder. `Seam builder` reads `created by this work` when the seam has no shared setup yet. Only a seam exception has the `Seam exception` line. It is an item like any other, at the lower seam, holding the cases its reason covers. Only an item whose testing seam is new to the repo has the `New entry for TESTING-SEAMS.md:` line, and it has it whenever the repo has a testing seams file or has no tests. The fenced block holds the new entry the user confirmed, unchanged, with the test file patterns line above it when step 2 calls for one. The entry's path is the one file path a spec gives.
 
 <seams-list-example>
 **Seams.**
@@ -99,6 +106,18 @@ The seams list opens with `**Seams.**` and holds one item per behaviour or group
   - Catches: a rounding error in any one combination. Misses: whether `transfer` applies the rounded amount.
   - Seam builder: created by this work
   - Seam exception: covering every combination through `transfer` takes one account setup per combination.
+  - New entry for TESTING-SEAMS.md:
+
+    ```
+    ## Interest rounding
+
+    - Module: the ledger's interest rounding.
+    - Interface: `roundInterest`, called with a currency, a balance and a rate.
+    - Path: `test/ledger/rounding/`
+    - Covers: the rounded interest for every currency and balance band, since reaching each combination through `transfer` takes one account setup per combination.
+    - Misses: whether `transfer` applies the rounded amount.
+    - Seam builder: the rounding cases table in `test/ledger/rounding/`, one row per currency and balance band.
+    ```
 </seams-list-example>
 
 When nothing in the spec has a behaviour to test, the seams list says so in one item, so that having no testing seams is a stated decision:
