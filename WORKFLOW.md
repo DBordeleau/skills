@@ -33,7 +33,7 @@ The upper diagram is the feature path and the lower one is the bug path. They me
 
 **`/implement-spec`** builds a whole spec's ticket graph. It works the frontier across concurrent implementer sub-agents, each on its own worktree, and merges them onto one integration branch.
 
-**`code-review`** runs two reviews of the diff in parallel. Standards asks whether the code follows this repo's documented standards plus a fixed smell baseline, and runs three test checks in every repo: a second test of one behaviour, a test that imports past the interface it tests, and setup copied from another test file. Spec asks whether the code does what the issue asked for, and whether each test sits at the testing seam the spec names. The two are reported side by side and never merged, so one cannot mask the other. Both implement skills call it before they finish.
+**`code-review`** runs two reviews of the diff in parallel. Standards asks whether the code follows this repo's documented standards plus a fixed smell baseline, and runs three test checks in every repo: a second test of one behaviour, a test that imports past the interface it tests, and setup copied from another test file. Spec asks whether the code does what the issue asked for, whether each test sits at the testing seam the spec names, and whether the spec names every change to the testing seams file. The two are reported side by side and never merged, so one cannot mask the other. Both implement skills call it before they finish.
 
 **`pr`** writes the PR body: a summary of what the change makes possible, before and after evidence, and a note on whether the merge is a one-way or two-way door.
 
@@ -59,6 +59,8 @@ A fix spec states the root cause, the fix and the regression test. `/implement` 
 ## Where the testing seam is decided
 
 A testing seam is the seam a test goes through, and each behaviour gets its tests at one. You agree it once, in `/to-spec` for a feature or in `/diagnose` for a bug. It is then written in the spec's seams list, in each ticket's testing line, or in the fix spec's `## Regression test`. Implementers read it there and don't ask you again. `code-review` checks that every test in the diff sits at it. When a test lands at the wrong seam, check what was agreed, then what was written, then what the review reported.
+
+A testing seam new to the repo also needs an entry in the testing seams file, `TESTING-SEAMS.md`, which lists the paths a test file may go under. That entry takes the same route. You agree it in the spec or fix spec, which gives it in full. `/to-tickets` copies it into the one ticket that writes the first tests under its path. That ticket's implementer adds it in the same change as those tests, and creates the file if the repo has none. An implementer whose ticket carries no entry adds none. `code-review` rejects any added, changed or removed entry that no spec or fix spec names.
 
 ## Starting from the codebase
 
