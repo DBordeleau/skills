@@ -1,4 +1,4 @@
-<!-- /setup-workflow wrote this from DBordeleau/skills@4687808, fragments/conventions.md. Edit it freely: an update merges only what changed upstream. -->
+<!-- /setup-workflow wrote this from DBordeleau/skills@c46b9f3, fragments/conventions.md. Edit it freely: an update merges only what changed upstream. -->
 
 # Conventions
 
