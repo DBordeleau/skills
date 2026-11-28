@@ -5,3 +5,6 @@ skills/setup-workflow/hooks/* text eol=lf
 
 # The wrapper in .githooks runs from the same shebang, so it needs LF too.
 .githooks/* text eol=lf
+
+# The hook's test is a shell script too, run by sh, which a CR breaks.
+tests/*.sh text eol=lf
