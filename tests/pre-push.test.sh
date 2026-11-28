@@ -44,6 +44,9 @@ seams_file() {
 #   edit PATH      changes a file
 #   move OLD NEW   moves a file
 #   seams TEXT     replaces TESTING-SEAMS.md with TEXT
+#   merge-default PATH
+#                  the remote's default branch gains a commit that adds PATH,
+#                  and the branch merges it
 # The step "remote" makes the remote have every commit so far.
 make_repo() {
 	repos=$((repos + 1))
@@ -86,6 +89,17 @@ make_repo() {
 			;;
 		remote)
 			remote_has
+			continue
+			;;
+		merge-default)
+			branch=$(git symbolic-ref --short HEAD)
+			git checkout -q --detach refs/remotes/origin/main || exit 1
+			mkdir -p "$(dirname "$rest")"
+			echo 'echo a test' > "$rest"
+			git add -A && git commit -q -m "$step" || exit 1
+			git update-ref refs/remotes/origin/main HEAD
+			git checkout -q "$branch" || exit 1
+			git merge -q --no-edit refs/remotes/origin/main || exit 1
 			continue
 			;;
 		*)
@@ -237,6 +251,25 @@ expect_not_says 'old/a.test.sh'
 CASE='a new branch at a commit the remote has'
 make_repo "$(seams_file '*.test.sh' tests/)" 'add old/a.test.sh' remote
 push feat/1-new-branch new
+expect_pass
+expect_silent
+
+CASE='a push that merges an unlisted test file the default branch already has'
+make_repo "$(seams_file '*.test.sh' tests/)" 'add lib/notes.md' 'merge-default old/a.test.sh'
+push feat/1-merge-default
+expect_pass
+expect_silent
+
+CASE='a push that merges the default branch and adds an unlisted test file'
+make_repo "$(seams_file '*.test.sh' tests/)" 'add lib/b.test.sh' 'merge-default old/a.test.sh'
+push feat/1-merge-default
+expect_reject
+expect_says '  lib/b.test.sh'
+expect_not_says 'old/a.test.sh'
+
+CASE='a push that moves a branch to a commit the default branch has'
+make_repo "$(seams_file '*.test.sh' tests/)" 'merge-default old/a.test.sh'
+push feat/1-merge-default
 expect_pass
 expect_silent
 

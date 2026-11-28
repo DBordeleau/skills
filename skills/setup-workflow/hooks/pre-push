@@ -79,25 +79,25 @@ EOF
 	return 1
 }
 
-# bases LOCAL REMOTE
-# Prints the commits a push is measured against: the remote's commit when it
-# has one, or else the boundary of the commits the remote doesn't have yet.
-# Prints "none" when the remote already has LOCAL.
-bases() {
-	if git cat-file -e "$2^{commit}" 2>/dev/null; then
-		printf '%s\n' "$2"
-		return
-	fi
+# find_bases LOCAL REMOTE
+# Sets fresh to a pushed commit the remote doesn't have yet, or to nothing
+# when the remote has every commit up to LOCAL. Sets bases to the commits the
+# remote has that the push is measured against: REMOTE when git has it, and
+# each commit the remote has that a fresh commit sits on, which includes the
+# tip of a branch the push merges.
+find_bases() {
 	if git remote | grep -qxF -- "$remote"; then
 		theirs="--remotes=$remote"
 	else
 		theirs=--remotes
 	fi
-	if [ -z "$(git rev-list -n 1 "$1" --not $theirs)" ]; then
-		echo none
-		return
+	known=
+	if git cat-file -e "$2^{commit}" 2>/dev/null; then
+		known=$2
 	fi
-	git rev-list --boundary "$1" --not $theirs | sed -n 's/^-//p'
+	fresh=$(git rev-list -n 1 "$1" --not $known $theirs)
+	bases=$(printf '%s\n' $known
+		git rev-list --boundary "$1" --not $known $theirs | sed -n 's/^-//p')
 }
 
 # added_outside LOCAL BASE...
@@ -132,9 +132,10 @@ check_seams() {
 		return
 	fi
 
-	against=$(bases "$2" "$3")
-	[ "$against" != none ] || return 0
-	offending=$(added_outside "$2" $against)
+	find_bases "$2" "$3"
+	# A push of commits the remote already has adds no file.
+	[ -n "$fresh" ] || return 0
+	offending=$(added_outside "$2" $bases)
 	[ -n "$offending" ] || return 0
 
 	echo "Push rejected: '$1' adds test files outside the paths $SEAMS_FILE lists:" >&2
