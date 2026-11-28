@@ -40,7 +40,7 @@ Building a feature:
 - `implement-spec` builds a spec's whole ticket graph across parallel sub-agents.
 - `code-review` reviews a diff against the repo's standards and against its spec.
 - `pr` writes the PR body.
-- `improve-codebase-architecture` finds refactors in an existing codebase and hands one to `plan-with-me`. It also holds the seam retirement procedure, which deletes a test at a retired testing seam only after a break check shows a test at the surviving testing seam failing for the same behaviour.
+- `improve-codebase-architecture` finds refactors in an existing codebase and hands one to `plan-with-me`. Its seam survey inventories a project's existing tests, proposes one testing seam for each module, and publishes the ones you confirm as a spec whose first ticket writes the project's testing seams file. It also holds the seam retirement procedure, which deletes a test at a retired testing seam only after a break check shows a test at the surviving testing seam failing for the same behaviour.
 
 Fixing a bug:
 
@@ -53,7 +53,7 @@ Setting up and writing:
 - `tdd`, `domain-modeling`, `codebase-design` and `writing-for-agents` hold the reference the other skills consult.
 - `unslop` cuts AI tells from anything written for a person.
 
-A project can list the testing seams it has agreed to in `TESTING-SEAMS.md` at its root. Each entry names a module, the interface a test calls, and the directory its test files live under. Agents read the file before their first write. The pre-push hook rejects a badly named branch, and a push that adds a test file outside the directories the file lists. In a project with no testing seams file, the hook checks only the branch name.
+A project can list the testing seams it has agreed to in `TESTING-SEAMS.md` at its root. Each entry names a module, the interface a test calls, and the directory its test files live under. Agents read the file before their first write. The pre-push hook rejects a badly named branch, and a push that adds a test file outside the directories the file lists. In a project with no testing seams file, the hook checks only the branch name. A project with tests gets its first file from the seam survey.
 
 ## Layout
 

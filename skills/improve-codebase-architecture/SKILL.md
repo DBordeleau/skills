@@ -1,6 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then interview the user through whichever one they pick.
+description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then interview the user through whichever one they pick. Or run a seam survey of a repo's existing tests to write its first testing seams file.
 disable-model-invocation: true
 ---
 
@@ -8,12 +8,17 @@ disable-model-invocation: true
 
 Surface architectural friction and propose **deepening opportunities**: refactors that turn shallow modules into deep ones. The aim is testability and AI-navigability.
 
+The skill has two entry points:
+
+- **Deepening review**, the process below. Run it unless the user asked for a seam survey.
+- **Seam survey**, for a repo that has tests and no `TESTING-SEAMS.md`. It proposes the repo's testing seams for the user to confirm and publishes them as a spec. Follow [SEAM-SURVEY.md](SEAM-SURVEY.md) in place of the process below.
+
 This command is _informed_ by the project's domain model and built on a shared design vocabulary:
 
 - Call the Skill tool with "codebase-design" for the architecture vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion, and don't drift into "component," "service," "API," or "boundary."
 - The domain language in `GLOSSARY.md` gives names to good seams; ADRs in `docs/adr/` record decisions this command should not re-litigate.
 
-## Process
+## Deepening review
 
 ### 1. Explore
 
