@@ -32,5 +32,5 @@ Test file patterns: `*.test.sh`
 - Interface: the hook run as a command inside a throwaway git repo, with ref lines on standard input, as git runs it.
 - Path: `tests/`
 - Covers: which pushes pass and which are rejected, and the wording of each message.
-- Misses: whether git finds the hook on a real push, and whether a checkout with CRLF line endings breaks it. The two hand dry-run pushes in `docs/agents/environment.md` cover those.
-- Seam builder: `make_repo` in `tests/pre-push.test.sh`, a function that makes a throwaway repo with a given testing seams file and a given set of commits.
+- Misses: whether git finds the hook on a real push, and whether a checkout with CRLF line endings breaks it. The two hand dry-run pushes in the environment doc cover those.
+- Seam builder: a function that makes a throwaway repo with a given testing seams file and a given set of commits.
