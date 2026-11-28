@@ -49,9 +49,11 @@ Fixing a bug:
 
 Setting up and writing:
 
-- `setup-workflow` writes a project's config and labels.
+- `setup-workflow` writes a project's config and labels, and installs the pre-push hook.
 - `tdd`, `domain-modeling`, `codebase-design` and `writing-for-agents` hold the reference the other skills consult.
 - `unslop` cuts AI tells from anything written for a person.
+
+A project can list the testing seams it has agreed to in `TESTING-SEAMS.md` at its root. Each entry names a module, the interface a test calls, and the directory its test files live under. Agents read the file before their first write. The pre-push hook rejects a badly named branch, and a push that adds a test file outside the directories the file lists. In a project with no testing seams file, the hook checks only the branch name.
 
 ## Layout
 
@@ -60,6 +62,8 @@ AGENTS.md            what an agent pointed at this repo should do
 WORKFLOW.md          the loop these skills form
 policy/global.md     machine-level rules: attribution, writing, branches, delegation, effort
 implementers/        implementer settings, instruction text, and one tool mapping per tool
+TESTING-SEAMS.md     this repo's own testing seams
+tests/               the tests at those testing seams
 skills/<name>/
   SKILL.md           the skill itself
   agents/openai.yaml adapter for tools that want one
@@ -82,6 +86,7 @@ The skills, `AGENTS.md` and `policy/global.md` are written for agents. Before yo
 - **`policy/global.md`.** Re-copy the block on each machine. It is a copy rather than a link, because the files it goes into hold your own notes too.
 - **Anything in `implementers/`, or the machine settings at `~/.agents/implementers.md`.** Generate the implementer types again on each machine. They are copies written from both, and a machine's settings reach only that machine.
 - **A fragment under `skills/setup-workflow/fragments/`.** Re-run `/setup-workflow` in **each repo you work in**. A repo's `docs/agents/*.md` are copies, committed so that a clone has them without this repo, so a fragment change here reaches no repo on its own. The re-run merges only what changed upstream and keeps the parts filled in for that repo, such as its real check commands.
+- **The hook at `skills/setup-workflow/hooks/pre-push`.** Re-run `/setup-workflow` in each repo you work in. Each repo commits its own copy as `.githooks/pre-push`. The re-run replaces a copy the repo never changed. In a copy the repo extended with its own checks, it merges the new hook in and keeps those checks.
 
 Rather than working out which case applies, tell an agent in the clone: "update my workflow from this repo". It reads [AGENTS.md](AGENTS.md#updating-an-installation), which holds every case, and takes the extra step only when there is one.
 

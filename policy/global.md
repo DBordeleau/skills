@@ -4,7 +4,7 @@ Machine-level rules. They hold in every project, whatever the task. Per-repo spe
 
 ## Read the repo's own agent docs first
 
-Before the first write of a session in any repo, read whichever of these exist: `AGENTS.md` (or `CLAUDE.md`), `docs/agents/conventions.md`, `docs/agents/issue-tracker.md`, `docs/agents/labels.md`, `docs/agents/environment.md`, `GLOSSARY.md`. If they don't exist, the repo hasn't been set up: offer `/setup-workflow`.
+Before the first write of a session in any repo, read whichever of these exist: `AGENTS.md` (or `CLAUDE.md`), `docs/agents/conventions.md`, `docs/agents/issue-tracker.md`, `docs/agents/labels.md`, `docs/agents/environment.md`, `GLOSSARY.md`, `TESTING-SEAMS.md`. If none of the `docs/agents/` files exist, the repo hasn't been set up: offer `/setup-workflow`. A repo without `GLOSSARY.md` or `TESTING-SEAMS.md` is set up all the same, so carry on without the missing file and say nothing about it.
 
 Use the repo's own domain language, from `GLOSSARY.md`, in everything you write — commit subjects, branch slugs, issue titles, test names, PR bodies. Don't drift to synonyms the glossary avoids.
 
