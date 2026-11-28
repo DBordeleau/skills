@@ -60,6 +60,8 @@ A fix spec states the root cause, the fix and the regression test. `/implement` 
 
 A testing seam is the seam a test goes through, and each behaviour gets its tests at one. You agree it once, in `/to-spec` for a feature or in `/diagnose` for a bug. It is then written in the spec's seams list, in each ticket's testing line, or in the fix spec's `## Regression test`. Implementers read it there and don't ask you again. `code-review` checks that every test in the diff sits at it. When a test lands at the wrong seam, check what was agreed, then what was written, then what the review reported.
 
+A repo lists the testing seams it has agreed to in `TESTING-SEAMS.md` at its root, and every agent reads that file before its first write. The pre-push hook rejects a push that adds a test file under no path the file lists. A repo with no testing seams file skips that check, and agents carry on without the file.
+
 ## Starting from the codebase
 
 **`/improve-codebase-architecture`** scans a repo for deepening opportunities, the refactors that turn a shallow module into a deep one, and writes them up as an HTML report you can read. Pick a candidate and it runs the `/plan-with-me` interview over that one, which puts you back on the loop above at `/to-spec`. Use it when you want the next piece of work to come out of the code rather than out of an idea.
@@ -78,9 +80,9 @@ Other skills consult these. You do not run them as sessions.
 
 ## Per-repo setup
 
-**`/setup-workflow`** sets a repo up, then runs again whenever a fragment in the skills repo changes. It writes the tracked config the rest of the loop reads: `docs/agents/issue-tracker.md`, `labels.md`, `conventions.md`, `domain.md` and `environment.md`, the `## Agent skills` block in `AGENTS.md`, the labels themselves, and the branch-name hook.
+**`/setup-workflow`** sets a repo up, then runs again whenever a fragment or the pre-push hook in the skills repo changes. It writes the tracked config the rest of the loop reads: `docs/agents/issue-tracker.md`, `labels.md`, `conventions.md`, `domain.md` and `environment.md`, the `## Agent skills` block in `AGENTS.md`, the labels themselves, and the pre-push hook, which checks branch names and where test files sit.
 
-Those files are copies, so a change in the skills repo reaches no repo until you re-run it there. A later run merges only what changed upstream and keeps whatever was filled in for that repo. [README.md](README.md#getting-a-change-onto-the-other-machines-and-repos) has the other three update cases.
+Those files are copies, so a change in the skills repo reaches no repo until you re-run it there. A later run merges only what changed upstream and keeps whatever was filled in for that repo, including checks the repo added to its hook. [README.md](README.md#getting-a-change-onto-the-other-machines-and-repos) has the other three update cases.
 
 ## Three principles to guide you
 
