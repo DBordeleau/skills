@@ -88,7 +88,7 @@ Both fix exits start here, so the issue shows the same trail whichever one ran. 
 
 1. Write the fix spec, as above, before any build starts.
 2. Create a branch named as `docs/agents/conventions.md` requires, with the `fix` type and the issue's number, from the default branch.
-3. Dispatch one **implementer sub-agent** at the effort the fix spec's effort line gives. Its brief gives the evidence rule and pointers: the issue number, the notes path and the branch. The implementer:
+3. Dispatch one **implementer sub-agent** at the effort the fix spec's effort line gives. Its brief gives the evidence rule and pointers: the issue number, the notes path and the branch. When the fix spec's `## Regression test` ends with a new entry under `New entry for TESTING-SEAMS.md`, the brief also points at that entry, and in a repo with no `TESTING-SEAMS.md` it gives the absolute path of `hooks/testing-seams-format.md`, which holds the format header, in the `setup-workflow` skill's directory beside this skill's own. The implementer:
    - calls the Skill tool with `tdd` and builds the fix by its `## Fixing a bug` rules, at the testing seam and beside the tests the fix spec's `## Regression test` names;
    - starts from the reproduction in the notes, and commits a reproduction written as a test only when it is the regression test;
    - runs the full suite, and commits to the branch following the repo's commit conventions;
