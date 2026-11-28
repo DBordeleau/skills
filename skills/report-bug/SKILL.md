@@ -38,7 +38,10 @@ Redact secrets, tokens and personal data from every command, output and path bef
 Search issues, open and closed, for the symptom and for the error text, using **Search issues** in `docs/agents/issue-tracker.md`. Read each match.
 
 - **An open match** is the same bug. Comment on it with the new evidence, and file nothing.
-- **A closed match** means the bug came back. File a new bug report, and link the closed issue under `## Evidence`.
+- **A closed match**: check these in order, and take the first that fits.
+  1. **Labelled Won't fix**, or on a local tracker at `**Status:** wontfix`: the match records a decision. File nothing, and name the match in your report or your message to the user, so they can reopen it if the decision should change.
+  2. **Marked as a duplicate** of another issue: sort the issue it points at instead, by these same rules.
+  3. **Any other closed match** means the bug came back. File a new bug report, and link the closed issue under `## Evidence`.
 - **No match**: file a new bug report.
 
 One bug goes in one issue. Two defects get two bug reports, even when one session found both. The same mistake seen in more than one place is one defect, and it goes in one bug report that names each place. The exception is `/diagnose`, which files each place the user leaves out of scope as its own bug report.
