@@ -277,5 +277,18 @@ expect_says '  lib/test_b.py'
 expect_not_says 'tests/test_c.py'
 expect_not_says 'lib/c.py'
 
+CASE='a test file added under a listed path that holds a space'
+make_repo "$(seams_file '*.test.sh' 'my tests/')" 'add my tests/a.test.sh'
+push feat/1-add-tests
+expect_pass
+expect_silent
+
+CASE='a rejection that lists a path that holds a space'
+make_repo "$(seams_file '*.test.sh' 'my tests/')" 'add lib/a.test.sh'
+push feat/1-add-tests
+expect_reject
+expect_says '  lib/a.test.sh'
+expect_says '  my tests/'
+
 echo "$passed passed, $failed failed"
 [ "$failed" -eq 0 ]

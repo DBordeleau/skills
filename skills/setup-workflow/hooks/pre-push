@@ -22,7 +22,7 @@ set -f
 PATTERNS_LINE='^Test file patterns:( `[^` ]+`)+$'
 PATTERNS_LIKE='^[[:space:]]*test file pattern'
 PATTERNS_EXAMPLE='Test file patterns: `*.test.ts` `*_test.py`'
-PATH_LINE='^- Path: `[^`/ ][^` ]*/`$'
+PATH_LINE='^- Path: `[^`/ ][^`]*/`$'
 PATH_LIKE='^[[:space:]]*[-*+][[:space:]]*path[[:space:]]*:'
 PATH_EXAMPLE='- Path: `tests/`'
 
@@ -65,13 +65,17 @@ is_test() {
 	return 1
 }
 
-# under_listed_path FILE: FILE sits under a listed path.
+# under_listed_path FILE: FILE sits under a listed path. The paths are one per
+# line, since a path can hold spaces.
 under_listed_path() {
-	for path in $paths; do
+	while IFS= read -r path; do
+		[ -n "$path" ] || continue
 		case $1 in
 		"$path"*) return 0 ;;
 		esac
-	done
+	done <<EOF
+$paths
+EOF
 	return 1
 }
 
@@ -136,7 +140,7 @@ check_seams() {
 	echo "Push rejected: '$1' adds test files outside the paths $SEAMS_FILE lists:" >&2
 	printf '%s\n' "$offending" | sed 's/^/  /' >&2
 	echo "The listed paths are:" >&2
-	printf '  %s\n' $paths >&2
+	printf '%s\n' "$paths" | sed 's/^/  /' >&2
 	echo "Move each test to a listed testing seam. If none fits, stop and report it." >&2
 	status=1
 }
