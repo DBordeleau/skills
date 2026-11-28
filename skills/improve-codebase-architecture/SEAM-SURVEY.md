@@ -4,7 +4,7 @@ A **seam survey** gives a repo that already has tests its first testing seams fi
 
 The survey reads the repo and changes nothing in it. Its two outputs are the report in the OS temp directory and the spec on the issue tracker. Every test keeps running where it is until a seam retirement the user picked moves or deletes it.
 
-When `TESTING-SEAMS.md` already exists at the repo's root, the repo has its first file. Say so and stop: a change to a listed testing seam goes through `/to-spec`.
+When `TESTING-SEAMS.md` already exists at the repo's root, the repo has its first file. Say so and stop. A change to a listed seam entry's Covers, Misses or Seam builder goes through `/to-spec`, as a changed seam entry. A change to its Module, Interface or Path needs a seam retirement, as [SEAM-RETIREMENT.md](SEAM-RETIREMENT.md) describes, plus a new seam entry.
 
 ## 1. Inventory
 

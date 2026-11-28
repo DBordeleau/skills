@@ -53,9 +53,15 @@ The user confirmed the testing seams when the spec was written, and they arrive 
 - A spec's seams list, in its Testing Decisions section, names them for every behaviour the spec touches. A ticket with no testing line takes them from its spec's seams list.
 - A fix spec's `## Regression test` names its testing seam, and the user confirmed it with the root cause in `/diagnose`.
 
-A testing seam new to the repo arrives with its new seam entry for the testing seams file, a fenced block under the line `New seam entry for TESTING-SEAMS.md`: in the ticket, in the spec's seams-list item, or at the end of the fix spec's `## Regression test`. The implementer whose slice writes the first tests under the seam entry's path carries it, or the first implementer when tests under that path already exist. Point that implementer's brief at the seam entry by its `##` heading and where it is written, and give no other implementer a seam entry. When the repo has no `TESTING-SEAMS.md`, that brief also gives the absolute path of `hooks/testing-seams-format.md`, which holds the format header, in the `setup-workflow` skill's directory beside this skill's own.
+The testing seams file changes only through fenced blocks the spec gives, in the ticket, in the spec's seams-list item, or at the end of the fix spec's `## Regression test`. Each block sits under one of three marker lines, and one implementer carries it:
 
-Go on to step 5 once each behaviour the work builds has its testing seam and each new seam entry has its implementer.
+- `New seam entry for TESTING-SEAMS.md` holds the new seam entry for a testing seam new to the repo. The implementer whose slice writes the first tests under the seam entry's path carries it, or the first implementer when tests under that path already exist.
+- `Changed seam entry for TESTING-SEAMS.md` holds a changed seam entry for a listed testing seam. The implementer whose slice builds the seam builder it names carries it. Without one, the implementer whose slice first adds tests at that testing seam carries it, and without either, the first implementer.
+- `Changed test file patterns line for TESTING-SEAMS.md` holds a changed test file patterns line. The implementer whose slice writes the first test file the new line is needed for carries it, or the first implementer when no slice does.
+
+Point that implementer's brief at each block it carries by its marker, its `##` heading when it has one, and where it is written. Give no other implementer the block. When the repo has no `TESTING-SEAMS.md`, the brief carrying a new seam entry also gives the absolute path of `hooks/testing-seams-format.md`, which holds the format header, in the `setup-workflow` skill's directory beside this skill's own.
+
+Go on to step 5 once each behaviour the work builds has its testing seam and each new seam entry, changed seam entry and changed test file patterns line has its implementer.
 
 When the spec has no seams list, as with a spec written before seams lists existed, agree the testing seams with the user once, here. From the notes, propose a testing seam for each behaviour the work touches, preferring the one its existing tests go through, and choose by the seam rule:
 
@@ -71,7 +77,7 @@ Break the work into **vertical slices**, each a tracer bullet: a narrow but comp
 
 One slice, one sub-agent, serially (they share the working tree, so they cannot run in parallel). When the spec or ticket opens with an effort line, give each implementer that effort, as `docs/agents/conventions.md` maps it. Each implementer:
 
-- gets pointers only: the ticket, the notes path, the testing seams from step 4 and any new seam entry its slice carries, the slice, the branch;
+- gets pointers only: the ticket, the notes path, the testing seams from step 4 and any new seam entry, changed seam entry or changed test file patterns line its slice carries, the slice, the branch;
 - calls the Skill tool with `tdd` and builds the slice test-first at those testing seams;
 - runs the typechecker and the slice's own tests itself, until green;
 - commits to the branch, following the repo's commit conventions;
