@@ -77,11 +77,13 @@ A regression test below the behaviour's testing seam is a seam exception. Propos
 
 A testing seam the repo's testing seams file doesn't list needs a new seam entry, and so does every testing seam in a repo with no testing seams file and no tests. That covers a seam exception and a seam the rule picks for a behaviour with no tests. Write the new seam entry in the notes under the line `New seam entry for TESTING-SEAMS.md:`, as step 2 of `## Process` in the `to-spec` skill describes one. In a repo with tests and no testing seams file, note the testing seam as above and write no seam entry.
 
+When the regression test's testing seam is listed, propose a changed seam entry when the regression test adds a seam builder its seam entry doesn't name, or when the bug shows the seam entry's Covers or Misses field to be wrong. Write it in the notes under the line `Changed seam entry for TESTING-SEAMS.md:`, below the listed seam entry it replaces, by the rules step 2 of `## Process` in the `to-spec` skill gives. When the regression test's file matches no listed pattern, write the new test file patterns line above the new seam entry or changed seam entry, or alone under the line `Changed test file patterns line for TESTING-SEAMS.md:`.
+
 The seam must replay the bug as it happens at the call site. A seam too shallow to replay the chain that triggers the bug, such as one caller when the bug needs two, gives a test that passes while the bug survives. When no seam can fail on the bug, say so and why: that is a finding the user approves or rejects.
 
 Note two facts for the fix spec's effort line: whether an existing test covers the code the root cause sits in, and whether the root cause crosses modules.
 
-**Done when** the notes name one testing seam, the tests the new case joins and their seam builder, with the reason for any seam exception and the new seam entry for any seam that needs one, or say why no seam can fail on the bug, and answer both effort questions.
+**Done when** the notes name one testing seam, the tests the new case joins and their seam builder, with the reason for any seam exception, the new seam entry for any seam that needs one and any changed seam entry or changed test file patterns line, or say why no seam can fail on the bug, and answer both effort questions.
 
 ## Notes and report
 

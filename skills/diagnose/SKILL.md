@@ -51,15 +51,16 @@ Dispatch one **investigator sub-agent** at `high` effort, as `docs/agents/conven
 - the chain from the root cause to the symptom, naming the files;
 - the hypotheses ruled out, each with the evidence against it, when any were formed;
 - other places with the same mistake;
-- where the regression test will go: the testing seam of the behaviour the bug broke, the existing tests it joins and their seam builder, with the reason for any seam exception and the new seam entry in full for any testing seam that needs one, or why no test can fail on the bug.
+- where the regression test will go: the testing seam of the behaviour the bug broke, the existing tests it joins and their seam builder, with the reason for any seam exception and the new seam entry in full for any testing seam that needs one, or why no test can fail on the bug;
+- any changed seam entry, in full beside the listed seam entry it replaces, with the fields that differ named, and any change to the test file patterns line, as the old line and the new one with each pattern the new line removes named. This is how step 2 of `## Process` in the `to-spec` skill shows them.
 
 The findings say what is wrong and where. Ask the user to:
 
 1. confirm the root cause, or correct it;
 2. choose which of the other places are in scope;
-3. confirm the regression test's testing seam, any seam exception and any new seam entry, or approve the exception when no test can fail on the bug.
+3. confirm the regression test's testing seam, any seam exception, any new seam entry, any changed seam entry and any change to the test file patterns line, or approve the exception when no test can fail on the bug.
 
-Done when the user has answered all three in their own message. When they take a place into scope that the confirmed testing seam cannot reach, place a regression test for that place as step 5 of [INVESTIGATE.md](INVESTIGATE.md) does, beside the existing tests of the behaviour that place breaks and at that behaviour's testing seam. Name their seam builder, the reason for any seam exception and any new seam entry, and wait for the user to confirm it too. The fix spec's `## Regression test` names both. When they correct the root cause or add a fact, dispatch a fresh investigator with the evidence rule, their words and the notes path, and come back to this step with its findings. Each place left out of scope becomes its own bug report in step 6.
+Done when the user has answered all three in their own message. When they take a place into scope that the confirmed testing seam cannot reach, place a regression test for that place as step 5 of [INVESTIGATE.md](INVESTIGATE.md) does, beside the existing tests of the behaviour that place breaks and at that behaviour's testing seam. Name their seam builder, the reason for any seam exception, any new seam entry and any changed seam entry, and wait for the user to confirm it too. The fix spec's `## Regression test` names both. When they correct the root cause or add a fact, dispatch a fresh investigator with the evidence rule, their words and the notes path, and come back to this step with its findings. Each place left out of scope becomes its own bug report in step 6.
 
 ### 5. Agree the fix and the exit
 
@@ -88,7 +89,7 @@ Both fix exits start here, so the issue shows the same trail whichever one ran. 
 
 1. Write the fix spec, as above, before any build starts.
 2. Create a branch named as `docs/agents/conventions.md` requires, with the `fix` type and the issue's number, from the default branch.
-3. Dispatch one **implementer sub-agent** at the effort the fix spec's effort line gives. Its brief gives the evidence rule and pointers: the issue number, the notes path and the branch. When the fix spec's `## Regression test` ends with a new seam entry under `New seam entry for TESTING-SEAMS.md`, the brief also points at that seam entry, and in a repo with no `TESTING-SEAMS.md` it gives the absolute path of `hooks/testing-seams-format.md`, which holds the format header, in the `setup-workflow` skill's directory beside this skill's own. The implementer:
+3. Dispatch one **implementer sub-agent** at the effort the fix spec's effort line gives. Its brief gives the evidence rule and pointers: the issue number, the notes path and the branch. When the fix spec's `## Regression test` ends with a block for the testing seams file, the brief also points at each block by its marker: `New seam entry for TESTING-SEAMS.md`, `Changed seam entry for TESTING-SEAMS.md` or `Changed test file patterns line for TESTING-SEAMS.md`. When a block is a new seam entry and the repo has no `TESTING-SEAMS.md`, the brief also gives the absolute path of `hooks/testing-seams-format.md`, which holds the format header, in the `setup-workflow` skill's directory beside this skill's own. The implementer:
    - calls the Skill tool with `tdd` and builds the fix by its `## Fixing a bug` rules, at the testing seam and beside the tests the fix spec's `## Regression test` names;
    - starts from the reproduction in the notes, and commits a reproduction written as a test only when it is the regression test;
    - runs the full suite, and commits to the branch following the repo's commit conventions;
