@@ -20,7 +20,7 @@ failed=0
 # seams_file PATTERNS PATH...
 # Prints a testing seams file that opens with the header from the format
 # reference file, lists PATTERNS, a space-separated list of test file
-# patterns, and has one entry for each PATH.
+# patterns, and has one seam entry for each PATH.
 seams_file() {
 	line='Test file patterns:'
 	set -f
@@ -285,7 +285,7 @@ expect_pass
 expect_not_says 'old/a.test.sh'
 expect_says "Skipped the TESTING-SEAMS.md check on 'feat/1-first-push', because the remote has none of its commits to measure the push against."
 
-CASE='one push that adds an entry and a test file under its path'
+CASE='one push that adds a seam entry and a test file under its path'
 make_repo "$(seams_file '*.test.sh' tests/)" "seams $(seams_file '*.test.sh' tests/ tools/)" 'add tools/a.test.sh'
 push feat/1-add-seam
 expect_pass
