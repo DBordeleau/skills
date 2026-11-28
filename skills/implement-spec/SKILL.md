@@ -37,9 +37,10 @@ You are the orchestrator: you hold the task graph and the pointers, not the code
    - reads its ticket's testing line and tests only at the testing seams it names. When a testing seam it was given can't observe the behaviour, the subagent stops and reports it, and you take its report to the user, who decides the testing seam;
    - calls the Skill tool with `tdd` to build the ticket, following its `## Fixing a bug` rules when the spec is a fix spec, and putting the output those rules say to keep in its report;
    - puts any defect it finds outside its ticket in its report, with its evidence, as `report-bug` describes for a subagent, and leaves it unfixed and unfiled;
-   - merges the integration branch tip into its own branch before reporting done
+   - commits to its branch, following the repo's commit conventions;
+   - merges the integration branch tip into its own branch before reporting done, passing the merge commit a subject with `-m` that follows the repo's commit conventions
 
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**. The merger also brings the exploration notes up to date with the merged diff, creating them if step 2 was skipped: under a heading for the ticket, the files it added or moved, the interface it exports, and the test harnesses and fixtures it left; any earlier note the merge contradicts is rewritten in place. The merger is done when every note describes the integration branch as it stands after the merge.
+5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**, which passes the merge commit a subject with `-m` that follows the repo's commit conventions. The merger also brings the exploration notes up to date with the merged diff, creating them if step 2 was skipped: under a heading for the ticket, the files it added or moved, the interface it exports, and the test harnesses and fixtures it left; any earlier note the merge contradicts is rewritten in place. The merger is done when every note describes the integration branch as it stands after the merge.
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets, pointing each at the refreshed notes and at the sections for its blockers. This allows for maximum concurrency.
 
