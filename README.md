@@ -40,7 +40,7 @@ Building a feature:
 - `implement-spec` builds a spec's whole ticket graph across parallel sub-agents.
 - `code-review` reviews a diff against the repo's standards and against its spec.
 - `pr` writes the PR body.
-- `improve-codebase-architecture` finds refactors in an existing codebase and hands one to `plan-with-me`.
+- `improve-codebase-architecture` finds refactors in an existing codebase and hands one to `plan-with-me`. It also holds the seam retirement procedure, which deletes a test at a retired testing seam only after a break check shows a test at the surviving testing seam failing for the same behaviour.
 
 Fixing a bug:
 

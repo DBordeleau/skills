@@ -52,7 +52,8 @@ Every ticket body opens with `Effort: medium` or `Effort: high`, and each ticket
 - touches auth or sessions;
 - adds or changes a cron, or anything that affects hosting cost;
 - is the deepened module itself in a refactor;
-- covers code with no existing tests.
+- covers code with no existing tests;
+- is a seam retirement, which deletes tests only after a break check.
 
 `medium` for everything else: UI wiring, styling, copy, new routes, and tickets that copy a pattern another ticket already set up.
 
