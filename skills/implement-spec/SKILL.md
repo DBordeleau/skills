@@ -10,6 +10,8 @@ Read `docs/agents/conventions.md` and `docs/agents/issue-tracker.md` before the 
 
 Call the Skill tool with `unslop` before the first thing you write that a human will read, and tell every sub-agent to do the same for its commit subjects and its report.
 
+A subagent that makes a merge commit in this run passes it a subject with `-m` that follows the repo's commit conventions. That covers the catch-up merge in step 4 and the merger's merge in step 5.
+
 The **scope** is the tickets the user names alongside the spec, such as `147 (148, 149, 160)`; with none named, it is every ticket of the spec. Tickets outside the scope stay open and untouched. If a ticket in scope is blocked by an open ticket outside it, stop and ask the user before starting.
 
 The goal is the scope implemented on a single **integration branch**, with every ticket in scope resolved the way the issue tracker closes work. The spec itself is resolved only when the scope leaves none of its tickets open.
@@ -38,9 +40,9 @@ You are the orchestrator: you hold the task graph and the pointers, not the code
    - calls the Skill tool with `tdd` to build the ticket, following its `## Fixing a bug` rules when the spec is a fix spec, and putting the output those rules say to keep in its report;
    - puts any defect it finds outside its ticket in its report, with its evidence, as `report-bug` describes for a subagent, and leaves it unfixed and unfiled;
    - commits to its branch, following the repo's commit conventions;
-   - merges the integration branch tip into its own branch before reporting done, passing the merge commit a subject with `-m` that follows the repo's commit conventions
+   - merges the integration branch tip into its own branch before reporting done
 
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**, which passes the merge commit a subject with `-m` that follows the repo's commit conventions. The merger also brings the exploration notes up to date with the merged diff, creating them if step 2 was skipped: under a heading for the ticket, the files it added or moved, the interface it exports, and the test harnesses and fixtures it left; any earlier note the merge contradicts is rewritten in place. The merger is done when every note describes the integration branch as it stands after the merge.
+5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**. The merger also brings the exploration notes up to date with the merged diff, creating them if step 2 was skipped: under a heading for the ticket, the files it added or moved, the interface it exports, and the test harnesses and fixtures it left; any earlier note the merge contradicts is rewritten in place. The merger is done when every note describes the integration branch as it stands after the merge.
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets, pointing each at the refreshed notes and at the sections for its blockers. This allows for maximum concurrency.
 
