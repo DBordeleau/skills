@@ -37,7 +37,9 @@ A **fix spec** is a spec labelled Bug, or marked `**Type:** bug` on a local trac
 
 ### 2. Branch
 
-If you're on the default branch, create a branch named as `docs/agents/conventions.md` requires, from the default branch unless the user says otherwise. A fix spec's branch takes the `fix` type.
+Fetch, then look on the remote for a branch named for the number of the work's spec. `/to-spec` pushes one when planning changed the glossary or ADRs, and it holds those changes. When it exists, check it out and work on it.
+
+Otherwise, if you're on the default branch, create a branch named as `docs/agents/conventions.md` requires, from the default branch unless the user says otherwise. A fix spec's branch takes the `fix` type.
 
 ### 3. Explore, in a sub-agent
 

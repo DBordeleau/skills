@@ -25,7 +25,7 @@ The upper diagram is the feature path and the lower one is the bug path. They me
 
 **`/prototype`** writes throwaway code to answer one design question. Use it only when a question survived the interview because nobody has seen the thing run yet. It is not in this repo: install it from [mattpocock/skills](https://github.com/mattpocock/skills) if you want it.
 
-**`/to-spec`** turns the conversation into a spec on the issue tracker. It does not interview you. It synthesizes what you already discussed. It ends by recommending either tickets or implementing the spec as it stands, and explains its reasoning.
+**`/to-spec`** turns the conversation into a spec on the issue tracker. It does not interview you. It synthesizes what you already discussed. When planning changed the glossary or ADRs, it commits them and pushes them as the branch `/implement` or `/implement-spec` starts from. It ends by recommending either tickets or implementing the spec as it stands, and explains its reasoning.
 
 **`/to-tickets`** breaks a spec into tracer-bullet tickets, each a complete vertical slice that declares the tickets blocking it. Run it when `/to-spec` says to, or when you disagree with `/to-spec`.
 

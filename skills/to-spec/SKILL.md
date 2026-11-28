@@ -30,7 +30,15 @@ Show the user every proposed testing seam, each with a one-line note on what a t
 
 3. Call the Skill tool with `unslop`, write the spec using the template below, and apply its rules to every section before publishing. A spec is read by humans for months; the template's headings are a fixed format and stay as they are. Then publish it to the project issue tracker. Label it as a spec that is ready to implement (`docs/agents/labels.md` gives the strings), and remove the planning label if you are rewriting an issue that carried one. No further planning pass is needed.
 
-4. Recommend what to do next, in the terms below. This is the last thing you say, and you always say it.
+4. Put planning's glossary and ADR changes on the branch the implementation will start from. Run `git status`. When a glossary or ADR file is changed or new, name that branch as `docs/agents/conventions.md` requires, with the spec's number. On the default branch, create the branch and switch to it. Commit those files alone, then push the commit under that name from whichever branch you are on:
+
+   ```sh
+   git push origin HEAD:refs/heads/<type>/<issue>-<slug>
+   ```
+
+   Running this skill is the user asking for this commit and this push. `/implement` and `/implement-spec` look for the branch by the spec's number and start from it, which is how the glossary and ADRs reach every implementer. The step is done when `git status` shows no glossary or ADR change and the remote has the branch. Name the branch in your closing message. When `git status` shows no such change, there is nothing to push.
+
+5. Recommend what to do next, in the terms below. This is the last thing you say, and you always say it.
 
 <spec-template>
 
