@@ -34,3 +34,12 @@ Test file patterns: `*.test.sh`
 - Covers: which pushes pass and which are rejected, and the wording of each message.
 - Misses: whether git finds the hook on a real push, and whether a checkout with CRLF line endings breaks it. The two hand dry-run pushes in the environment doc cover those.
 - Seam builder: a function that makes a throwaway repo with a given testing seams file and a given set of commits.
+
+## The setup-workflow re-run commands
+
+- Module: the re-run of setup-workflow on a repo that is already set up.
+- Interface: the commands in `skills/setup-workflow/SKILL.md`'s "Re-running on a repo that is already set up" section, read out of the file and run in a POSIX shell against a throwaway skills clone and a throwaway set-up repo.
+- Path: `tests/`
+- Covers: whether the fragment merge and the hook merge run as written, from the working directory the section implies, and leave the repo's copy merged with no stray files in the repo.
+- Misses: the prose around the commands, the PowerShell variants, and any command not written in backticks.
+- Seam builder: a function that makes a throwaway skills clone with a fragment and a hook at two commits, and a throwaway set-up repo whose copies carry local edits.
