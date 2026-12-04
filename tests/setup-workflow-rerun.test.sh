@@ -24,10 +24,15 @@ commands() {
 }
 
 FRAGMENTS=$(section '### Fragments' | commands)
+HOOK_STEP_2=$(section '### The hook' | grep '^2\. ' | commands)
 HOOK_STEP_5=$(section '### The hook' | grep '^5\. ' | commands)
 FRAGMENT_WRITE=$(printf '%s\n' "$FRAGMENTS" | grep '^git -C \$SKILLS show ')
-FRAGMENT_MERGE=$(printf '%s\n' "$FRAGMENTS" | grep -E '^(t=\$\(mktemp\)|git merge-file )')
-HOOK_MERGE=$(printf '%s\n' "$HOOK_STEP_5" | grep -E '^(t=\$\(mktemp\)|git merge-file )')
+FRAGMENT_LF=$(printf '%s\n' "$FRAGMENTS" | grep -F "tr -d '\\r'")
+FRAGMENT_MERGE=$(printf '%s\n' "$FRAGMENTS" | grep -E "tr -d '|^git merge-file ")
+HOOK_LOG=$(printf '%s\n' "$HOOK_STEP_2" | grep '^git -C \$SKILLS log ')
+HOOK_SHOW=$(printf '%s\n' "$HOOK_STEP_2" | grep '^git -C \$SKILLS show ')
+HOOK_DIFF=$(printf '%s\n' "$HOOK_STEP_2" | grep '^git diff --no-index --quiet ')
+HOOK_MERGE=$(printf '%s\n' "$HOOK_STEP_5" | grep -E "tr -d '|^git merge-file ")
 
 # ---- Seam builder ----------------------------------------------------------
 
@@ -35,14 +40,19 @@ HOOK_MERGE=$(printf '%s\n' "$HOOK_STEP_5" | grep -E '^(t=\$\(mktemp\)|git merge-
 # fragments/conventions.md and hook hooks/pre-push each change in a second
 # commit, with BASE naming the first. Then makes a throwaway set-up repo,
 # $REPO, whose copies docs/agents/conventions.md and .githooks/pre-push are
-# the BASE versions with a local edit each, and $RERUN_TMP, an empty directory
-# outside both. Where cygpath exists, as on Windows, $RERUN_TMP takes the form
-# cygpath -m prints, as SKILL.md asks.
+# the BASE versions with a local edit each. Pins TMPDIR to an empty directory,
+# so a case can list every temporary file the commands leave, and makes
+# $RERUN_TMP in it with mktemp -d, as SKILL.md asks. Where cygpath exists, as
+# on Windows, $RERUN_TMP takes the form cygpath -m prints, as SKILL.md asks.
+# Removes whatever an earlier call made first.
 make_rerun_repos() {
 	SKILLS="$WORK/skills"
 	REPO="$WORK/repo"
-	RERUN_TMP="$WORK/tmp"
-	mkdir -p "$RERUN_TMP"
+	TMPDIR="$WORK/systmp"
+	export TMPDIR
+	rm -rf "$SKILLS" "$REPO" "$TMPDIR"
+	mkdir -p "$TMPDIR"
+	RERUN_TMP=$(mktemp -d)
 	if command -v cygpath > /dev/null; then
 		RERUN_TMP=$(cygpath -m "$RERUN_TMP")
 	fi
@@ -77,19 +87,37 @@ fill() {
 		-e 's/<name>/conventions/g'
 }
 
-# run_from_repo_root COMMANDS: runs each line of COMMANDS from the repo root
-# in a POSIX shell that has no SKILLS or RERUN_TMP variable, and records each
-# one that exits non-zero.
+# in_repo_root COMMAND: runs COMMAND from the repo root in a POSIX shell that
+# has no SKILLS or RERUN_TMP variable, and returns its exit status.
+in_repo_root() {
+	(cd "$REPO" && env -u SKILLS -u RERUN_TMP sh -c "$1")
+}
+
+# exits_with STATUS COMMAND WHAT: runs COMMAND with in_repo_root. When it exits
+# with other than STATUS, records WHAT as failed, with the exit status and
+# output, and returns 1.
+exits_with() {
+	out=$(in_repo_root "$2" 2>&1)
+	status=$?
+	if [ "$status" -ne "$1" ]; then
+		not_ok "$3" "exit status: $status
+$out"
+		return 1
+	fi
+}
+
+# run_from_repo_root COMMANDS: runs each line of COMMANDS with in_repo_root,
+# and records each one that exits non-zero.
 run_from_repo_root() {
 	printf '%s\n' "$1" > "$WORK/commands"
 	while IFS= read -r c; do
-		out=$(cd "$REPO" && env -u SKILLS -u RERUN_TMP sh -c "$c" 2>&1)
-		status=$?
-		if [ "$status" -ne 0 ]; then
-			not_ok "\`$c\` runs as written" "exit status: $status
-$out"
-		fi
+		exits_with 0 "$c" "\`$c\` runs as written"
 	done < "$WORK/commands"
+}
+
+# run_cleanup: runs the section's closing cleanup, rm -rf $RERUN_TMP.
+run_cleanup() {
+	rm -rf "$RERUN_TMP"
 }
 
 # ---- Assertions ------------------------------------------------------------
@@ -125,6 +153,21 @@ expect_only_change() {
 	fi
 }
 
+# expect_tmpdir_empty: TMPDIR holds nothing, so the commands left no temporary
+# file behind.
+expect_tmpdir_empty() {
+	left=$(cd "$TMPDIR" && find . -mindepth 1 | sort)
+	if [ -z "$left" ]; then
+		ok 'the temp directory is empty after the cleanup'
+	else
+		not_ok 'the temp directory is empty after the cleanup' "$(
+			for f in $left; do
+				printf '%s  (%s)\n' "$f" "$(head -c 60 "$TMPDIR/$f" 2> /dev/null | tr '\n' ' ')"
+			done
+		)"
+	fi
+}
+
 # ---- Cases -----------------------------------------------------------------
 
 CASE='the fragment merge'
@@ -136,7 +179,6 @@ run_from_repo_root "$(fill "$FRAGMENT_MERGE")"
 expect_holds docs/agents/conventions.md 'upstream line d' 'the upstream change is merged into the copy'
 expect_holds docs/agents/conventions.md 'local line 0' 'the local edit survives'
 expect_only_change docs/agents/conventions.md
-rm -rf "$WORK/skills" "$WORK/repo" "$WORK/tmp"
 
 CASE='the hook merge'
 expect_count "$HOOK_MERGE" 2 'commands that convert and merge the hook'
@@ -154,5 +196,46 @@ run_from_repo_root "$(fill "$HOOK_MERGE")"
 expect_holds .githooks/pre-push 'upstream check c' 'the upstream check is merged into the hook'
 expect_holds .githooks/pre-push 'local check' 'the local check survives'
 expect_only_change .githooks/pre-push
+
+CASE="the hook's version search"
+expect_count "$HOOK_STEP_2" 3 'commands that list, write and compare the past versions of the hook'
+make_rerun_repos
+compared=0
+commits=$(in_repo_root "$(fill "$HOOK_LOG")")
+for commit in $commits; do
+	show=$(fill "$HOOK_SHOW" | sed "s/<commit>/$commit/g")
+	# Before this fix, step 2 named no file for a version, and its git diff
+	# left <file> for the agent to fill. The second branch and the <file> fill
+	# run that older text: the agent makes each file with mktemp, as the LF
+	# conversion then did, so the case fails on the files left behind.
+	case "$show" in
+	*'> '*) file=${show##*> } ;;
+	*) file=$(mktemp) && show="$show > $file" ;;
+	esac
+	run_from_repo_root "$show"
+	diff=$(fill "$HOOK_DIFF" | sed -e "s/<commit>/$commit/g" -e "s|<file>|$file|g")
+	if exits_with 1 "$diff" "\`$diff\` finds the copy differs"; then
+		compared=$((compared + 1))
+	fi
+done
+if [ "$compared" -eq 2 ]; then
+	ok 'the copy is compared with both past versions'
+else
+	not_ok 'the copy is compared with both past versions' "compared with $compared"
+fi
+run_cleanup
+expect_tmpdir_empty
+
+CASE='the LF conversion when tr fails'
+expect_count "$FRAGMENT_LF" 1 'command that converts the copy to LF'
+make_rerun_repos
+rm "$REPO/docs/agents/conventions.md"
+if in_repo_root "$(fill "$FRAGMENT_LF")" 2> /dev/null; then
+	not_ok 'the conversion fails when the copy is missing'
+else
+	ok 'the conversion fails when the copy is missing'
+fi
+run_cleanup
+expect_tmpdir_empty
 
 finish
