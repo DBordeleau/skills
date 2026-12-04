@@ -122,21 +122,23 @@ Then check your own work and report each of these in one line:
 
 A repo's `docs/agents/*.md` are copies, committed so that a clone has them without this skills repo. That means a fragment changing upstream reaches no repo on its own, and the repo's copy has almost certainly been edited since: real check commands, a shell quirk, a hook path. **Never overwrite them with the current fragment.** Merge only what changed upstream, so local edits survive.
 
+Run every command in this section from the repo root. Before the fragment merge, make a temporary directory outside the repo with `mktemp -d`, and call its absolute path `$TMP`. Fill in `$TMP` as that literal path, the way you fill in `$SKILLS`. Remove `$TMP` when the re-run finishes.
+
 ### Fragments
 
 For each `docs/agents/<name>.md` that carries a provenance line:
 
 1. Read the commit out of its provenance line. Call it `BASE`, and call the skills clone `$SKILLS`.
-2. Write the fragment as it was then, and as it is now, to two temporary files outside the repo:
-   - `git -C $SKILLS show BASE:skills/setup-workflow/fragments/<fragment>.md > base.md`
-   - `git -C $SKILLS show HEAD:skills/setup-workflow/fragments/<fragment>.md > other.md`
+2. Write the fragment as it was then, and as it is now, to two files in `$TMP`:
+   - `git -C $SKILLS show BASE:skills/setup-workflow/fragments/<fragment>.md > $TMP/base.md`
+   - `git -C $SKILLS show HEAD:skills/setup-workflow/fragments/<fragment>.md > $TMP/other.md`
 
-   Run these in a POSIX shell, or in PowerShell wrap each one in `cmd /c "<command>"`. Windows PowerShell 5.1's own `>` writes UTF-16, and `git merge-file` then refuses the files as binary. `git show` also writes the fragment with LF line endings, while a checkout may have written the repo's copy with CRLF. Step 4, and step 5 of "The hook", convert the copy to LF for that reason.
+   Run these in a POSIX shell, or in PowerShell wrap each one in `cmd /c "<command>"`. Under `cmd`, write `$TMP` as a Windows path with forward slashes, as `cygpath -m` prints it. Windows PowerShell 5.1's own `>` writes UTF-16, and `git merge-file` then refuses the files as binary. `git show` also writes the fragment with LF line endings, while a checkout may have written the repo's copy with CRLF. Step 4, and step 5 of "The hook", convert the copy to LF for that reason.
 3. If those two are identical, nothing changed upstream. Leave the file alone and move on.
 4. Otherwise convert the repo's copy to LF, then merge the upstream change into it, keeping its local edits:
    - `t=$(mktemp) && tr -d '\r' < docs/agents/<name>.md > $t && cat $t > docs/agents/<name>.md && rm $t`
-   - This converts the copy to LF through a temporary file outside the repo, then deletes that file. `git merge-file` compares bytes, so a CRLF copy against an LF `base.md` turns any upstream change into one conflict over the whole file. Run this line in a POSIX shell, or from PowerShell pass it to Git for Windows' `sh` as `sh -c '<line>'`, with each `'` in the line doubled.
-   - `git merge-file docs/agents/<name>.md base.md other.md`
+   - This converts the copy to LF through a temporary file outside the repo, then deletes that file. `git merge-file` compares bytes, so a CRLF copy against an LF `$TMP/base.md` turns any upstream change into one conflict over the whole file. Run this line in a POSIX shell, or from PowerShell pass it to Git for Windows' `sh` as `sh -c '<line>'`, with each `'` in the line doubled.
+   - `git merge-file docs/agents/<name>.md $TMP/base.md $TMP/other.md`
    - It edits the repo's copy in place, and the copy stays LF. When a `text` attribute or `core.autocrlf` has git normalize the file, git stores it as LF, so `git add` records only the merged change. Exit 0 means a clean merge. An exit from 1 to 127 is the number of conflicts, left in the file as `<<<<<<<` markers. A higher exit, such as 255, is an error and the file is unchanged: read the message, fix the cause, and run the merge again.
 5. Resolve any conflict by hand, in favour of the local side when the two say the same thing differently, and in favour of upstream when upstream states a new rule. Show the user each conflict you resolved and how.
 6. Update the provenance line to the new commit.
@@ -151,7 +153,7 @@ Then report, per file: unchanged, merged cleanly, or merged with conflicts you r
 2. List every past version of the hook: `git -C $SKILLS log --format=%h -- skills/setup-workflow/hooks/pre-push`. Write each one to a temporary file outside the repo with `git -C $SKILLS show <commit>:skills/setup-workflow/hooks/pre-push`, and compare it with the repo's copy using `git diff --no-index --quiet <file> .githooks/pre-push`, where exit 0 means identical.
 3. If the repo's copy matches the newest version, the hook is current. Leave it alone.
 4. If it matches an older version, the repo never changed its hook. Copy the current [hooks/pre-push](./hooks/pre-push) over it.
-5. If it matches no version, the repo extended the hook with its own checks. Take as `BASE` the past version with the fewest changed lines against the repo's copy, as `git diff --no-index --numstat` counts them. Write `BASE`'s version to `base.md` and the current hook to `other.md`. Convert the repo's copy to LF, for the reason step 4 of the fragment merge gives, with `t=$(mktemp) && tr -d '\r' < .githooks/pre-push > $t && cat $t > .githooks/pre-push && rm $t`. `cat` writes into the file in place, so the hook keeps its executable mode. Then run `git merge-file .githooks/pre-push base.md other.md`. Its exit codes mean what step 4 of the fragment merge says. Resolve each conflict so that the repo's own checks stay and the upstream checks come in whole, and show the user each conflict and how you resolved it.
+5. If it matches no version, the repo extended the hook with its own checks. Take as `BASE` the past version with the fewest changed lines against the repo's copy, as `git diff --no-index --numstat` counts them. Write `BASE`'s version to `$TMP/base.md` and the current hook to `$TMP/other.md`. Convert the repo's copy to LF, for the reason step 4 of the fragment merge gives, with `t=$(mktemp) && tr -d '\r' < .githooks/pre-push > $t && cat $t > .githooks/pre-push && rm $t`. `cat` writes into the file in place, so the hook keeps its executable mode. Then run `git merge-file .githooks/pre-push $TMP/base.md $TMP/other.md`. Its exit codes mean what step 4 of the fragment merge says. Resolve each conflict so that the repo's own checks stay and the upstream checks come in whole, and show the user each conflict and how you resolved it.
 6. After a copy or a merge, stage the file with `git add --chmod=+x .githooks/pre-push`, and add the `.gitattributes` line from "Install the hook" if it is missing. Then run the hook checks from step 5 of a first setup: mode `100755`, `i/lf`, and the two dry-run pushes. If the repo has a test for its own checks, run it too.
 
 Report the hook as unchanged, left as a wrapper, replaced, or merged with the conflicts you resolved.
