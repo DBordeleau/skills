@@ -8,12 +8,9 @@
 HOOKS="$(cd "$(dirname "$0")/.." && pwd)/skills/setup-workflow/hooks"
 HOOK="$HOOKS/pre-push"
 FORMAT="$HOOKS/testing-seams-format.md"
-WORK=$(mktemp -d)
-trap 'cd / && rm -rf "$WORK"' EXIT
+. "$(dirname "$0")/test-lib.sh"
 ZERO=0000000000000000000000000000000000000000
 repos=0
-passed=0
-failed=0
 
 # ---- Seam builder ----------------------------------------------------------
 
@@ -52,12 +49,8 @@ seams_file() {
 make_repo() {
 	repos=$((repos + 1))
 	REPO="$WORK/repo$repos"
-	git init -q "$REPO" || exit 1
+	init_repo "$REPO"
 	cd "$REPO" || exit 1
-	git config user.name 'Test'
-	git config user.email 'test@example.invalid'
-	git config commit.gpgsign false
-	git config core.autocrlf false
 	git config core.hooksPath "$WORK/no-hooks"
 	git remote add origin https://example.invalid/repo.git
 
@@ -142,28 +135,22 @@ run_hook() {
 
 # ---- Assertions ------------------------------------------------------------
 
-ok() {
-	passed=$((passed + 1))
-	echo "ok - $CASE: $1"
-}
-
-not_ok() {
-	failed=$((failed + 1))
-	echo "not ok - $CASE: $1"
-	echo "  exit status: $STATUS"
-	printf '%s\n' "$OUT" | sed 's/^/  | /'
+# hook_ran: prints the last hook run's exit status and message, as the detail
+# of a check that failed.
+hook_ran() {
+	printf 'exit status: %s\n%s\n' "$STATUS" "$OUT"
 }
 
 expect_pass() {
-	if [ "$STATUS" -eq 0 ]; then ok 'the push passes'; else not_ok 'the push passes'; fi
+	if [ "$STATUS" -eq 0 ]; then ok 'the push passes'; else not_ok 'the push passes' "$(hook_ran)"; fi
 }
 
 expect_reject() {
-	if [ "$STATUS" -ne 0 ]; then ok 'the push is rejected'; else not_ok 'the push is rejected'; fi
+	if [ "$STATUS" -ne 0 ]; then ok 'the push is rejected'; else not_ok 'the push is rejected' "$(hook_ran)"; fi
 }
 
 expect_silent() {
-	if [ -z "$OUT" ]; then ok 'the hook prints nothing'; else not_ok 'the hook prints nothing'; fi
+	if [ -z "$OUT" ]; then ok 'the hook prints nothing'; else not_ok 'the hook prints nothing' "$(hook_ran)"; fi
 }
 
 # expect_says TEXT: the message contains TEXT on one line.
@@ -171,14 +158,14 @@ expect_says() {
 	if printf '%s\n' "$OUT" | grep -Fq -- "$1"; then
 		ok "the message says \"$1\""
 	else
-		not_ok "the message says \"$1\""
+		not_ok "the message says \"$1\"" "$(hook_ran)"
 	fi
 }
 
 # expect_not_says TEXT: no line of the message contains TEXT.
 expect_not_says() {
 	if printf '%s\n' "$OUT" | grep -Fq -- "$1"; then
-		not_ok "the message doesn't say \"$1\""
+		not_ok "the message doesn't say \"$1\"" "$(hook_ran)"
 	else
 		ok "the message doesn't say \"$1\""
 	fi
@@ -335,5 +322,4 @@ expect_reject
 expect_says '  lib/a.test.sh'
 expect_says '  my tests/'
 
-echo "$passed passed, $failed failed"
-[ "$failed" -eq 0 ]
+finish
