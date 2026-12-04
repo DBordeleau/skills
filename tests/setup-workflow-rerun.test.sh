@@ -87,18 +87,31 @@ fill() {
 		-e 's/<name>/conventions/g'
 }
 
-# run_from_repo_root COMMANDS: runs each line of COMMANDS from the repo root
-# in a POSIX shell that has no SKILLS or RERUN_TMP variable, and records each
-# one that exits non-zero.
+# in_repo_root COMMAND: runs COMMAND from the repo root in a POSIX shell that
+# has no SKILLS or RERUN_TMP variable, and returns its exit status.
+in_repo_root() {
+	(cd "$REPO" && env -u SKILLS -u RERUN_TMP sh -c "$1")
+}
+
+# exits_with STATUS COMMAND WHAT: runs COMMAND with in_repo_root. When it exits
+# with other than STATUS, records WHAT as failed, with the exit status and
+# output, and returns 1.
+exits_with() {
+	out=$(in_repo_root "$2" 2>&1)
+	status=$?
+	if [ "$status" -ne "$1" ]; then
+		not_ok "$3" "exit status: $status
+$out"
+		return 1
+	fi
+}
+
+# run_from_repo_root COMMANDS: runs each line of COMMANDS with in_repo_root,
+# and records each one that exits non-zero.
 run_from_repo_root() {
 	printf '%s\n' "$1" > "$WORK/commands"
 	while IFS= read -r c; do
-		out=$(cd "$REPO" && env -u SKILLS -u RERUN_TMP sh -c "$c" 2>&1)
-		status=$?
-		if [ "$status" -ne 0 ]; then
-			not_ok "\`$c\` runs as written" "exit status: $status
-$out"
-		fi
+		exits_with 0 "$c" "\`$c\` runs as written"
 	done < "$WORK/commands"
 }
 
@@ -188,24 +201,21 @@ CASE="the hook's version search"
 expect_count "$HOOK_STEP_2" 3 'commands that list, write and compare the past versions of the hook'
 make_rerun_repos
 compared=0
-commits=$(cd "$REPO" && env -u SKILLS -u RERUN_TMP sh -c "$(fill "$HOOK_LOG")")
+commits=$(in_repo_root "$(fill "$HOOK_LOG")")
 for commit in $commits; do
 	show=$(fill "$HOOK_SHOW" | sed "s/<commit>/$commit/g")
-	# Where step 2 names no file for a version, an agent makes one with mktemp,
-	# the way the LF conversion makes its own.
+	# Before this fix, step 2 named no file for a version, and its git diff
+	# left <file> for the agent to fill. The second branch and the <file> fill
+	# run that older text: the agent makes each file with mktemp, as the LF
+	# conversion then did, so the case fails on the files left behind.
 	case "$show" in
 	*'> '*) file=${show##*> } ;;
 	*) file=$(mktemp) && show="$show > $file" ;;
 	esac
 	run_from_repo_root "$show"
 	diff=$(fill "$HOOK_DIFF" | sed -e "s/<commit>/$commit/g" -e "s|<file>|$file|g")
-	out=$(cd "$REPO" && env -u SKILLS -u RERUN_TMP sh -c "$diff" 2>&1)
-	status=$?
-	if [ "$status" -eq 1 ]; then
+	if exits_with 1 "$diff" "\`$diff\` finds the copy differs"; then
 		compared=$((compared + 1))
-	else
-		not_ok "\`$diff\` finds the copy differs" "exit status: $status
-$out"
 	fi
 done
 if [ "$compared" -eq 2 ]; then
@@ -220,7 +230,7 @@ CASE='the LF conversion when tr fails'
 expect_count "$FRAGMENT_LF" 1 'command that converts the copy to LF'
 make_rerun_repos
 rm "$REPO/docs/agents/conventions.md"
-if (cd "$REPO" && env -u SKILLS -u RERUN_TMP sh -c "$(fill "$FRAGMENT_LF")" 2> /dev/null); then
+if in_repo_root "$(fill "$FRAGMENT_LF")" 2> /dev/null; then
 	not_ok 'the conversion fails when the copy is missing'
 else
 	ok 'the conversion fails when the copy is missing'
