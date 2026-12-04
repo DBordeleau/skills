@@ -26,16 +26,18 @@ Sessions run in worktrees under a directory the tool chooses. A file outside the
 ## Checks
 
 - Typecheck: none.
-- Unit tests: `sh tests/pre-push.test.sh`, the test of the pre-push hook. Its last line counts the checks that passed and failed, and it exits non-zero when any failed.
-- Full suite: the same script.
+- Unit tests: two scripts. `sh tests/pre-push.test.sh` tests the pre-push hook. `sh tests/setup-workflow-rerun.test.sh` runs the commands of setup-workflow's re-run section, read out of `skills/setup-workflow/SKILL.md`. Each script's last line counts the checks that passed and failed, and each exits non-zero when any failed. Both source `tests/test-lib.sh`, which is no test of its own.
+- Full suite: both scripts, one after the other.
 - Lint: none.
 
-The script is the repo's only code check. After a change to `skills/setup-workflow/hooks/pre-push` or to the line forms in `skills/setup-workflow/hooks/testing-seams-format.md`, run it. Then check by hand what it can't see, that git finds the hook on a real push: a dry-run push of a badly named branch is rejected, and a well-named one passes.
+The two scripts are the repo's only code checks. After a change to `skills/setup-workflow/hooks/pre-push` or to the line forms in `skills/setup-workflow/hooks/testing-seams-format.md`, run `tests/pre-push.test.sh`. Then check by hand what it can't see, that git finds the hook on a real push: a dry-run push of a badly named branch is rejected, and a well-named one passes.
 
 ```sh
 git push --dry-run origin HEAD:refs/heads/bad-name        # rejected
 git push --dry-run origin HEAD:refs/heads/fix/1-some-name # passes
 ```
+
+After a change to the re-run section of `skills/setup-workflow/SKILL.md`, run `tests/setup-workflow-rerun.test.sh`. After a change to `tests/test-lib.sh`, run both scripts.
 
 After a change to `implementers/`, run the dispatch check in the tool mapping of each tool the change reaches. Each tool mapping in `implementers/` holds its own, and a change to `settings.md` or `instructions.md` reaches every tool with rows in the implementer settings. Run a tool mapping's dispatch check before changing its status, too.
 
